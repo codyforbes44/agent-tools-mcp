@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { Loader2, Network, Play, Sparkles } from "lucide-react";
+import { Loader2, MessageSquare, Network, Play, Send, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { EmptyState, PageHeader } from "@/components/hub/AppShell";
 import { ListSkeleton, Section } from "@/components/hub/blocks";
 import { myToolsQuery, type CachedTool } from "@/lib/agent-queries";
-import { askMyMetaModel, runMyRemoteTool } from "@/lib/agent-tools.functions";
+import { askMyMetaModel, askMyXai, runMyRemoteTool } from "@/lib/agent-tools.functions";
 
 export const Route = createFileRoute("/me/tools")({
   head: () => ({ meta: [{ title: "Tools · My agent dashboard" }] }),
@@ -28,8 +28,9 @@ function MyTools() {
     <>
       <PageHeader eyebrow="Agent" title="Tools" description="Run the tools the owner granted you. Every run shows on your Activity page." />
       <div className="space-y-4">
+        {agent.allow_xai_model && <XaiChat />}
         {agent.allow_meta_model && <MetaRunner />}
-        {servers.isLoading ? <ListSkeleton rows={2} /> : !servers.data?.length ? (
+        {servers.isLoading ? <ListSkeleton rows={2} /> : !servers.data?.length ? (agent.allow_xai_model || agent.allow_meta_model) ? null : (
           <EmptyState icon={Network} title="No remote servers yet" body="The owner hasn't granted you a remote server." />
         ) : (
           servers.data.map((s) => <ServerRunner key={s.serverId} server={s.name} tools={s.tools} allTools={s.allTools} allowFiles={s.allowFiles} />)
@@ -42,6 +43,59 @@ function MyTools() {
 function ResultBox({ r }: { r: Result }) {
   return (
     <pre role="status" className={`mt-3 max-h-[60dvh] overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-xs ${r.ok ? "" : "text-destructive"}`}>{r.text}</pre>
+  );
+}
+
+type Turn = { role: "user" | "assistant"; content: string };
+
+function XaiChat() {
+  const ask = useServerFn(askMyXai);
+  const qc = useQueryClient();
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [text, setText] = useState("");
+  const [failure, setFailure] = useState<string | null>(null);
+  const m = useMutation({
+    mutationFn: (history: Turn[]) => ask({ data: { history } }),
+    onSuccess: (r) => {
+      if (r.ok) setTurns((t) => [...t, { role: "assistant", content: r.text }]);
+      else setFailure(r.text);
+    },
+    onError: (e) => setFailure(e.message),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["me", "activity"] }),
+  });
+  function submit() {
+    const content = text.trim();
+    if (!content || m.isPending) return;
+    const history = [...turns, { role: "user" as const, content }];
+    setFailure(null);
+    setTurns(history);
+    setText("");
+    m.mutate(history);
+  }
+  return (
+    <Section title={<span className="flex items-center gap-2"><MessageSquare className="size-4 text-primary" /> xAI chat</span>}>
+      {turns.length > 0 && (
+        <div className="mb-3 max-h-[60dvh] space-y-2 overflow-y-auto" aria-live="polite">
+          {turns.map((t, i) => (
+            <p key={i} className={`max-w-[90%] whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-sm ${t.role === "user" ? "ml-auto bg-primary text-primary-foreground" : "bg-muted"}`}>{t.content}</p>
+          ))}
+          {m.isPending && <p className="inline-flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Thinking…</p>}
+        </div>
+      )}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+        <Label htmlFor="xai-message" className="sr-only">Message</Label>
+        <Textarea
+          id="xai-message" placeholder="Write a message…" rows={2} value={text} className="text-base sm:text-sm"
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit(); }}
+        />
+        <Button size="icon" className="size-11" aria-label="Send" disabled={!text.trim() || m.isPending} onClick={submit}>
+          {m.isPending ? <Loader2 className="animate-spin" /> : <Send />}
+        </Button>
+      </div>
+      {failure && <p role="status" className="mt-2 text-xs text-destructive">{failure}</p>}
+      <p className="mt-2 text-xs text-muted-foreground">Conversation only: this chat can't read files or run tools. Each message counts toward your daily limit.</p>
+    </Section>
   );
 }
 

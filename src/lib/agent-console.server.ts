@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { remoteToolRefusal } from "./agent-dashboard-rules";
 import { metaRefusal } from "./meta-model-rules";
-import { XAI_ACTIVITY_TOOL, trimXaiHistory, utcDayStart, xaiDailyCapRefusal, xaiRefusal, type XaiTurn } from "./xai-model-rules";
+import { XAI_ACTIVITY_TOOLS, trimXaiHistory, utcDayStart, xaiDailyCapRefusal, xaiRefusal, type XaiTurn } from "./xai-model-rules";
 import { consoleAgentRefusal } from "./console-rules";
 import { agentFileFilter } from "./file-directory";
 
@@ -122,7 +122,7 @@ export async function runConsoleMeta(sb: Sb, agent: ConsoleAgent, prompt: string
   }
 }
 
-/** Owner console text chat through xAI. Message text is never logged. Uses the agent's daily cap number, counted separately from Meta. */
+/** Text chat through xAI for the owner console or the agent's own dashboard (agent.logAs). Message text is never logged. Uses the agent's daily cap number, counted separately from Meta. */
 export async function runConsoleXai(sb: Sb, agent: ConsoleAgent, history: XaiTurn[]): Promise<ConsoleResult> {
   const refusal = xaiRefusal(agent);
   if (refusal) {
@@ -133,7 +133,7 @@ export async function runConsoleXai(sb: Sb, agent: ConsoleAgent, history: XaiTur
     .from("activity_log")
     .select("id", { count: "exact", head: true })
     .eq("agent_id", agent.id)
-    .eq("tool", XAI_ACTIVITY_TOOL)
+    .in("tool", [...XAI_ACTIVITY_TOOLS])
     .gte("created_at", utcDayStart());
   if (error) throw new Error("Could not check daily xAI usage.");
   const capRefusal = xaiDailyCapRefusal(count ?? 0, agent.meta_model_daily_cap);

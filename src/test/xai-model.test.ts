@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultConsoleMode, trimXaiHistory, xaiDailyCapRefusal, xaiRefusal, xaiText, XAI_HISTORY_TURNS, XAI_TURN_CHARS } from "@/lib/xai-model-rules";
+import { XAI_ACTIVITY_TOOLS, defaultConsoleMode, trimXaiHistory, xaiDailyCapRefusal, xaiRefusal, xaiText, XAI_HISTORY_TURNS, XAI_TURN_CHARS } from "@/lib/xai-model-rules";
 import { isProtectedSecret } from "@/lib/secret-rules";
 
 describe("xAI console chat rules", () => {
@@ -11,6 +11,9 @@ describe("xAI console chat rules", () => {
     expect(xaiDailyCapRefusal(49, 50)).toBeNull();
     expect(xaiDailyCapRefusal(50, 50)).toContain("Daily xAI chat cap reached (50 calls per UTC day)");
     expect(xaiDailyCapRefusal(0, 0)).toContain("cap reached");
+  });
+  it("counts console and dashboard chats toward one daily limit", () => {
+    expect([...XAI_ACTIVITY_TOOLS]).toEqual(["console: ask_xai_model", "dashboard: ask_xai_model"]);
   });
   it("never shares the xAI key with agents", () => {
     expect(isProtectedSecret("XAI_API_KEY")).toBe(true);
