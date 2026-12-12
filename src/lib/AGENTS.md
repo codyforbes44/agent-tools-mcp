@@ -1,0 +1,1 @@
+- xAI console chat (`xai-model.server.ts`, `runConsoleXai`): owner console only, gated by `agents.allow_xai_model`, capped/logged like Meta; `XAI_API_KEY` server-only and protected. Why: owner-chosen provider, same guardrails.

@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { remoteToolRefusal } from "./agent-dashboard-rules";
 import { metaRefusal } from "./meta-model-rules";
+import { XAI_ACTIVITY_TOOL, trimXaiHistory, utcDayStart, xaiDailyCapRefusal, xaiRefusal, type XaiTurn } from "./xai-model-rules";
 import { consoleAgentRefusal } from "./console-rules";
 import { agentFileFilter } from "./file-directory";
 
@@ -14,13 +15,14 @@ export type ConsoleAgent = {
   owner_id: string;
   revoked: boolean;
   allow_meta_model: boolean;
+  allow_xai_model: boolean;
   meta_model_daily_cap: number;
   file_access: string;
   user_id: string | null;
   /** Activity prefix: "console" for the owner acting, "dashboard" for the agent's own account. */
   logAs?: "console" | "dashboard";
 };
-const AGENT_COLS = "id, name, owner_id, revoked, allow_meta_model, meta_model_daily_cap, file_access, user_id";
+const AGENT_COLS = "id, name, owner_id, revoked, allow_meta_model, allow_xai_model, meta_model_daily_cap, file_access, user_id";
 export type ConsoleResult = { ok: boolean; text: string; external?: string };
 
 /** Owner-only: load the agent the console acts for. */
@@ -117,6 +119,38 @@ export async function runConsoleMeta(sb: Sb, agent: ConsoleAgent, prompt: string
     console.error("console meta call failed", e);
     await logConsole(sb, agent, "ask_meta_model", null, false, e instanceof Error ? e.message.slice(0, 300) : "Meta call failed");
     return { ok: false, text: "The Meta model could not answer. Try again later." };
+  }
+}
+
+/** Owner console text chat through xAI. Message text is never logged. Uses the agent's daily cap number, counted separately from Meta. */
+export async function runConsoleXai(sb: Sb, agent: ConsoleAgent, history: XaiTurn[]): Promise<ConsoleResult> {
+  const refusal = xaiRefusal(agent);
+  if (refusal) {
+    await logConsole(sb, agent, "ask_xai_model", null, false, refusal);
+    return { ok: false, text: refusal };
+  }
+  const { count, error } = await sb
+    .from("activity_log")
+    .select("id", { count: "exact", head: true })
+    .eq("agent_id", agent.id)
+    .eq("tool", XAI_ACTIVITY_TOOL)
+    .gte("created_at", utcDayStart());
+  if (error) throw new Error("Could not check daily xAI usage.");
+  const capRefusal = xaiDailyCapRefusal(count ?? 0, agent.meta_model_daily_cap);
+  if (capRefusal) {
+    await logConsole(sb, agent, "ask_xai_model", null, false, capRefusal);
+    return { ok: false, text: capRefusal };
+  }
+  const started = Date.now();
+  try {
+    const { askXaiModel } = await import("./xai-model.server");
+    const text = await askXaiModel(agent.name, trimXaiHistory(history));
+    await logConsole(sb, agent, "ask_xai_model", null, true, `${Date.now() - started} ms`);
+    return { ok: true, text };
+  } catch (e) {
+    console.error("console xai call failed", e);
+    await logConsole(sb, agent, "ask_xai_model", null, false, e instanceof Error ? e.message.slice(0, 300) : "xAI call failed");
+    return { ok: false, text: "xAI could not answer. Try again later." };
   }
 }
 

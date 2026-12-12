@@ -23,7 +23,7 @@ export function useAgentActions() {
   const qc = useQueryClient();
   const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ["agents"] }), qc.invalidateQueries({ queryKey: ["secrets"] })]);
   const update = useMutation({
-    mutationFn: async ({ id, patch }: { id: string; patch: { name?: string; file_access?: "none" | "read" | "write"; revoked?: boolean; allow_meta_model?: boolean; meta_model_daily_cap?: number } }) => {
+    mutationFn: async ({ id, patch }: { id: string; patch: { name?: string; file_access?: "none" | "read" | "write"; revoked?: boolean; allow_meta_model?: boolean; allow_xai_model?: boolean; meta_model_daily_cap?: number } }) => {
       const { error } = await supabase.from("agents").update(patch).eq("id", id);
       if (error) throw error;
     },
@@ -108,7 +108,7 @@ export function AgentCard({
 }: {
   agent: AgentRow;
   secrets: { id: string; name: string }[];
-  onUpdate: (patch: { name?: string; file_access?: "none" | "read" | "write"; revoked?: boolean; allow_meta_model?: boolean; meta_model_daily_cap?: number }) => void;
+  onUpdate: (patch: { name?: string; file_access?: "none" | "read" | "write"; revoked?: boolean; allow_meta_model?: boolean; allow_xai_model?: boolean; meta_model_daily_cap?: number }) => void;
   onGrant: (secretId: string, on: boolean) => void;
   remoteServers: RemoteServerRow[];
   onRemoteGrant: (serverId: string, allowed: string[] | null | false) => void;
@@ -207,6 +207,10 @@ export function AgentCard({
           <label className="flex min-h-10 items-center justify-between gap-3 text-xs">
             <span className="text-muted-foreground">May use Meta model</span>
             <Switch checked={agent.allow_meta_model} onCheckedChange={(v) => onUpdate({ allow_meta_model: v })} aria-label={`Let ${agent.name} use the Meta model`} />
+          </label>
+          <label className="flex min-h-10 items-center justify-between gap-3 text-xs">
+            <span className="text-muted-foreground">xAI chat in the console</span>
+            <Switch checked={agent.allow_xai_model} onCheckedChange={(v) => onUpdate({ allow_xai_model: v })} aria-label={`Let the console chat with ${agent.name} through xAI`} />
           </label>
           <form
             onSubmit={(e) => {

@@ -1,5 +1,5 @@
 /** Secrets no agent may ever read, whatever grants exist. Compared case-insensitively. */
-export const PROTECTED_SECRET_NAMES = ["MODEL_API_KEY"] as const;
+export const PROTECTED_SECRET_NAMES = ["MODEL_API_KEY", "XAI_API_KEY"] as const;
 
 export function isProtectedSecret(name: string): boolean {
   const n = name.trim().toUpperCase();
