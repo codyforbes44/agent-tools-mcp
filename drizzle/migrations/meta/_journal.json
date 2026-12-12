@@ -155,6 +155,13 @@
       "when": 1797021257496,
       "tag": "0021_instructions_quarantine_and_file_sources",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797119350001,
+      "tag": "0022_agents_allow_xai_model",
+      "breakpoints": true
     }
   ]
 }
