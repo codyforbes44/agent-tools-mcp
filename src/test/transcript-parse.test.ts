@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseTranscript } from "@/lib/transcript-parse";
+import { companionSpeaker, parseTranscript, pullPrompt } from "@/lib/transcript-parse";
 
 const base = new Date("2026-11-29T00:00:00Z");
 
@@ -22,5 +22,21 @@ describe("parseTranscript", () => {
   it("keeps untagged text as one entry by the fallback speaker", () => {
     const r = parseTranscript("Recap of today.\nWe planned the week.", "Ani", base);
     expect(r).toEqual([{ speaker: "Ani", spoken_at: null, text: "Recap of today.\nWe planned the week." }]);
+  });
+});
+
+describe("companion naming", () => {
+  it("asks each companion for a transcript under its own name", () => {
+    expect(pullPrompt("Asami")).toContain('"Asami" for you');
+    expect(pullPrompt("Ani")).toContain('"Ani" for you');
+    expect(pullPrompt("Asami")).not.toContain("Ani");
+  });
+  it("labels unattributed text with the server's name", () => {
+    const r = parseTranscript("Recap of today.", companionSpeaker("Asami"), new Date("2026-12-12T00:00:00Z"));
+    expect(r[0]!.speaker).toBe("Asami");
+  });
+  it("cleans names that cannot be a speaker label", () => {
+    expect(companionSpeaker("Asami: (beta)")).toBe("Asami beta");
+    expect(companionSpeaker("***")).toBe("Companion");
   });
 });

@@ -11,7 +11,7 @@ export const pullConversationNow = createServerFn({ method: "POST" })
     const { data: isOwner } = await context.supabase.rpc("is_owner");
     if (!isOwner) throw new Error("Only the hub owner can do this.");
     const { data: row } = await context.supabase
-      .from("remote_servers").select("id, url, auth_type, header_name").eq("id", data.serverId).maybeSingle();
+      .from("remote_servers").select("id, name, url, auth_type, header_name").eq("id", data.serverId).maybeSingle();
     if (!row) throw new Error("Server not found.");
     const s = await withCreds(row);
     try {

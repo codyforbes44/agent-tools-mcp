@@ -27,7 +27,7 @@ export const Route = createFileRoute("/_authenticated/conversations")({
   component: ConversationsPage,
 });
 
-const SOURCE_LABEL: Record<string, string> = { inbox: "Pushed by Ani", pull: "Pulled", relay: "Via agent" };
+const SOURCE_LABEL: Record<string, string> = { inbox: "Pushed", pull: "Pulled", relay: "Via agent" };
 const dayOf = (iso: string) => new Date(iso).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 
@@ -99,7 +99,7 @@ function ConversationsPage() {
       <PageHeader
         eyebrow="Companions"
         title="Conversations"
-        description="Voice talks with Ani, saved as text. Ani can push them to the hub, or you can pull a recent transcript."
+        description="Voice talks with your companions, saved as text. A companion can push them to the hub, or you can pull a recent transcript."
         actions={companions.map((s) => (
           <Button key={s.id} size="sm" onClick={() => pull.mutate(s.id)} disabled={pull.isPending}>
             <RefreshCw className={pull.isPending ? "animate-spin" : ""} /> Pull from {s.name}
@@ -116,7 +116,7 @@ function ConversationsPage() {
         onChange={(e) => navigate({ to: ".", replace: true, search: (p) => mergeSearch(p, { q: e.target.value || undefined }) })}
       />
       {data.length === 0 ? (
-        <EmptyState icon={MessagesSquare} title="No conversations yet" body="Ask Ani to send your conversation to the Agent Hub inbox, or pull a recent transcript with the button above." />
+        <EmptyState icon={MessagesSquare} title="No conversations yet" body="Ask your companion to send your conversation to the Agent Hub inbox, or pull a recent transcript with the button above." />
       ) : ordered.length === 0 ? (
         <p className="py-10 text-center text-sm text-muted-foreground">No lines match this search.</p>
       ) : (
@@ -131,14 +131,15 @@ function ConversationsPage() {
               </summary>
               <ol className="divide-y">
                 {rows.map((r) => {
-                  const mine = !/^ani$/i.test(r.speaker) && r.speaker !== r.remote_servers?.name;
+                  const companion = r.remote_servers?.name;
+                  const mine = !companion || r.speaker.toLowerCase() !== companion.toLowerCase();
                   return (
                     <li key={r.id} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-2 px-3 py-3 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-3 sm:px-4">
                       <time className="pt-0.5 font-mono text-xs text-muted-foreground" dateTime={r.spoken_at}>{timeOf(r.spoken_at)}</time>
                       <div className="min-w-0">
                         <div className="mb-1 flex flex-wrap items-center gap-2">
                           <span className={mine ? "text-sm font-medium" : "text-sm font-medium text-primary"}>{r.speaker}</span>
-                          <Badge variant="outline" className="text-[10px]">{SOURCE_LABEL[r.source] ?? r.source}</Badge>
+                          <Badge variant="outline" className="text-[10px]">{SOURCE_LABEL[r.source] ?? r.source}{companion ? ` · ${companion}` : ""}</Badge>
                         </div>
                         <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{r.text}</p>
                       </div>
@@ -151,7 +152,7 @@ function ConversationsPage() {
           <LoadMore shown={Math.min(dayLimit, ordered.length)} total={ordered.length} onMore={() => setDayLimit((l) => l + 7)} />
         </div>
       )}
-      <p className="mt-6 flex items-center gap-1.5 text-xs text-muted-foreground"><Download className="size-3" /> Lines come from what Ani shares — they're her transcript or recap, not a recording.</p>
+      <p className="mt-6 flex items-center gap-1.5 text-xs text-muted-foreground"><Download className="size-3" /> Lines come from what each companion shares — a transcript or recap, not a recording.</p>
     </>
   );
 }

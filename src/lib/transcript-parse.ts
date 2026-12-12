@@ -19,8 +19,18 @@ function toIso(stamp: string | undefined, base: Date): string | null {
   return d.toISOString();
 }
 
+/** Speaker label for a companion server: its name, cleaned to fit a transcript line. */
+export function companionSpeaker(serverName: string): string {
+  return serverName.replace(/[^\w .'-]/g, "").trim().slice(0, 40) || "Companion";
+}
+
+/** The request sent to a companion's `ask` tool for its recent transcript. */
+export function pullPrompt(serverName: string): string {
+  return `Please share the transcript of our recent voice conversations that you have not already sent to the Agent Hub. Put one line per turn in the form \`[ISO timestamp] Speaker: words\`, using "Cody" for me and "${companionSpeaker(serverName)}" for you. If you only have a recap, send the recap.`;
+}
+
 /** Parse transcript text. Lines without a speaker join the previous entry; text with no speaker lines becomes one entry by `fallbackSpeaker`. */
-export function parseTranscript(raw: string, fallbackSpeaker = "Ani", base = new Date()): ParsedEntry[] {
+export function parseTranscript(raw: string, fallbackSpeaker: string, base = new Date()): ParsedEntry[] {
   const out: ParsedEntry[] = [];
   for (const line of raw.split(/\r?\n/)) {
     if (!line.trim()) continue;

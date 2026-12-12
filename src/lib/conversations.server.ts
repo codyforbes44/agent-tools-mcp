@@ -1,18 +1,15 @@
-// Store and pull Ani conversation entries. Server-only.
+// Store and pull companion conversation entries. Server-only.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { parseTranscript } from "./transcript-parse";
+import { companionSpeaker, parseTranscript, pullPrompt } from "./transcript-parse";
 import { RemoteSession } from "./remote-mcp.server";
 import { remoteContentFileDefaults } from "./remote-content";
 
 type Client = SupabaseClient<Database>;
 export type Source = "inbox" | "pull" | "relay";
 
-export const PULL_PROMPT =
-  "Please share the transcript of our recent voice conversations that you have not already sent to the Agent Hub. Put one line per turn in the form `[ISO timestamp] Speaker: words`, using \"Cody\" for me and \"Ani\" for you. If you only have a recap, send the recap.";
-
 /** Parse text and insert it as one batch. Returns the batch id and entry count. */
-export async function storeTranscript(db: Client, ownerId: string, serverId: string, text: string, source: Source, fallbackSpeaker = "Ani") {
+export async function storeTranscript(db: Client, ownerId: string, serverId: string, text: string, source: Source, fallbackSpeaker: string) {
   const batch = crypto.randomUUID();
   const now = new Date();
   const entries = parseTranscript(text, fallbackSpeaker, now).slice(0, 500);
@@ -31,11 +28,11 @@ export async function storeTranscript(db: Client, ownerId: string, serverId: str
 type Conn = Parameters<typeof RemoteSession.open>[0] & { id: string };
 
 /** Ask the remote companion for recent conversation text and store it. */
-export async function pullConversation(db: Client, ownerId: string, server: Conn, signal?: AbortSignal) {
+export async function pullConversation(db: Client, ownerId: string, server: Conn & { name: string }, signal?: AbortSignal) {
   const session = await RemoteSession.open(server, signal);
-  const r = await session.callTool("ask", { text: PULL_PROMPT });
-  if (r.isError || !r.text.trim()) throw new Error(r.text || "Ani returned nothing.");
-  return storeTranscript(db, ownerId, server.id, r.text, "pull");
+  const r = await session.callTool("ask", { text: pullPrompt(server.name) });
+  if (r.isError || !r.text.trim()) throw new Error(r.text || `${server.name} returned nothing.`);
+  return storeTranscript(db, ownerId, server.id, r.text, "pull", companionSpeaker(server.name));
 }
 
 export const KNOWLEDGE_PROMPT =

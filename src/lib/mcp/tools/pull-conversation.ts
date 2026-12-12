@@ -7,7 +7,7 @@ import { wrapUntrustedExternalContent } from "@/lib/remote-content";
 export default defineTool({
   name: "pull_conversation",
   title: "Pull conversation",
-  description: "Ask a companion remote server (such as Ani) for its recent voice conversation transcript and store it in the hub's Conversations. Needs the server's `ask` tool granted.",
+  description: "Ask a companion remote server (a life companion that offers an `ask` tool) for its recent voice conversation transcript and store it in the hub's Conversations. Needs the server's `ask` tool granted.",
   inputSchema: { server: z.string().min(1).max(80).describe("Server name from list_remote_servers.") },
   annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   handler: async ({ server: name }, ctx) => {

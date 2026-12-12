@@ -43,7 +43,7 @@ export default defineTool({
         // Keep what agents exchange with a companion in Conversations.
         const said = typeof callArgs["text"] === "string" ? callArgs["text"] : JSON.stringify(callArgs);
         const { storeTranscript } = await import("../../conversations.server");
-        await storeTranscript(s.supabase, s.ownerId, server.id, `${s.agent.name.replace(/[^\w .'-]/g, "").slice(0, 40) || "Agent"}: ${said}`, "relay").catch(() => null);
+        await storeTranscript(s.supabase, s.ownerId, server.id, `${s.agent.name.replace(/[^\w .'-]/g, "").slice(0, 40) || "Agent"}: ${said}`, "relay", serverName.slice(0, 40)).catch(() => null);
         if (tool === "ask" && r.text) await storeTranscript(s.supabase, s.ownerId, server.id, r.text, "relay", serverName.slice(0, 40)).catch(() => null);
       }
       if (save_result_as && !r.isError) {
