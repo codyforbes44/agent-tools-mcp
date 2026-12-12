@@ -1,44 +1,33 @@
-# App update recommendations
+# Add Asami as a remote server in the Hub
 
-## Review findings
+## Goal
+Asami (https://mcp.animates.ai/mcp/asami) becomes a second companion server next to Ani, so agents you choose can use her `ask` and `say`, and her messages can arrive in the Hub.
 
-- The working tree was clean during this review. Gemini summary and voice code, a Gemini cron authentication helper, and regression tests are present. The roadmap still lists final Gemini verification as unfinished.
-- The dependency scan reported four production dependency advisories: three cross-spawn advisories through the MCP package, and one ws memory-exhaustion advisory through the AI Gateway package. The cross-spawn advisories concern Windows command execution; their presence alone does not demonstrate an exploitable path in the published worker.
-- Project monitoring returned no pending findings. Saved security results contained no findings, but the database result was marked out of date. These are not a fresh comprehensive security audit.
-- The inspected development startup log showed a running server and a redundant vite-tsconfig-paths warning. No build-errors or runtime-errors log was available for this review, and the published server-log lookup returned no worker entries. This does not establish that every feature is working.
-- Lovable Cloud currently has no HTTP schedules. The new Gemini cron helper is referenced only by its tests. The platform-generated legacy helper remains separate; there is no evidence here that a running scheduled endpoint uses it.
-- New package releases are available compared with installed versions. In particular: Google SDK 3.8.0 → 3.9.0; MCP 3.6.0 → 3.7.0; AI Gateway 0.1.15 → 0.2.1; React/React DOM 19.2.8 → 19.3.1; Vite 8.1.7 → 8.4.2. TanStack packages also have newer releases. Vitest 4.1.12 → 5.1.2 is a major upgrade and should be deferred unless needed.
+## What was checked
+- The Hub has four remote servers: Ani, Snow AI, Zapier, Elevenlabs. Asami is not among them.
+- Ani is saved as an MCP server with account sign-in, at the same Animate host. Asami can use the same setup, with no database structure change.
+- Several places name Ani directly: the default speaker name for saved conversations, the transcript request text, the Conversations page wording, and the voice call prompt. Asami's conversations would be labelled "Ani" unless these are generalised.
 
-## Recommended order
+## Steps
+1. Add the server record: name "Asami", the address above, type MCP, account sign-in, enabled. No agent gets access at this point.
+2. You sign in: open Remote servers, open Asami, press Connect, sign in to Animate and approve. The Hub then tests the connection and stores her tool list (expected: `ask`, `say`, and the session link tools).
+3. Grant access per agent on Asami's page. Suggested grant, matching the narrowed companion setup used before: only `ask` and `say`, instructions on, sending files off. Which agents get it is your choice on that page; none are granted by the plan itself.
+4. Receiving your instructions from Asami: turn on Asami's inbox on her server page, then link it with her `session_link_webhook` tool using the label "Hub". If the address or key cannot be passed automatically, finish the link in the Animate app under MCP connectors, as was done for Ani. Incoming messages start quarantined until you approve them, as with every external instruction.
+5. Make companion wording follow the server instead of "Ani":
+   - saved conversation lines use the server's name as the companion speaker
+   - the transcript request names the right companion
+   - the Conversations page says "your companion" / the server name, and shows which companion each conversation came from
+   - the voice call prompt says "companion servers such as Ani or Asami"
+6. Tests for the speaker name and transcript request per server; run the full test suite and build.
+7. Publish so the live Hub and its MCP tools pick up the wording changes.
 
-### 1. Establish a verified baseline
+## Not changed
+- Ani's server, her grants, and existing conversations.
+- Agent permissions, secrets, API keys, and the quarantine rules.
+- This Lovable chat is not connected to Asami (you chose the Hub only).
 
-Run the full existing test suite and the prescribed typecheck in build mode, followed by a production build. Fix any failures before introducing package updates. Reconcile the Gemini roadmap with verified results rather than treating existing test files as passing tests.
-
-### 2. Address dependency advisories first
-
-Update the vulnerable transitive cross-spawn and ws copies within their declaring ranges. If a parent excludes a fixed release, update that parent to the lowest compatible version allowing the fix. Do not introduce overrides or unused direct dependencies to mask vulnerable copies. Rescan after each package group and report anything remaining, including runtime relevance.
-
-Review whether the AI Gateway package can be removed after the Gemini switch. Source search found generated type references but no application runtime import; validate platform/build requirements before deciding. Leave generated files and platform-managed helpers untouched.
-
-### 3. Finish Gemini verification
-
-Verify configured model availability with the owner's Google account without exposing credentials. Exercise a real summary and an authorized agent voice call: start, audio in/out, interruption, granted tool use, mute, end, then navigate away. Confirm microphone tracks, sockets, audio playback and timers stop. Repeat the console navigation that previously produced the effect-cleanup crash; do not claim that old crash is resolved without exercising the affected owner flow.
-
-Keep the existing agent permission checks, file-directory boundaries, protected secrets and Meta-model controls unchanged. Do not add schedules when none are required.
-
-### 4. Apply compatible maintenance updates
-
-Update the Google SDK and other justified compatible releases in small groups. Treat the TanStack router, Start and router plugin as a compatibility-tested group, not as packages that must share one version number. Review React and Vite release changes before updating. Defer the Vitest major upgrade to a separate task unless required by a fix.
-
-The startup warning about vite-tsconfig-paths is low priority. Consider native path resolution only after compatibility with the platform configuration is confirmed.
-
-### 5. Verify and publish
-
-Repeat the full suite, typecheck, production build and affected signed-in browser flows after the final changes. Test owner and linked-agent boundaries without weakening access for testing. Include the game panel's real two-visitor friendship/chat flow if this release is intended to validate the Amber Cove integration; Hub checks alone cannot establish that a Unity player displays the panel.
-
-Run the quick security check before publishing. Publish only after verification succeeds, then check the custom domain and the affected live flows. A full deep security audit is a separate optional review, not something this dependency/update scan has completed.
-
-## Scope and approval
-
-This review changes no application code, dependencies, data, permissions, secrets or schema. Implementation begins only after approval. Real owner-session and voice tests depend on authorized owner access and microphone capability; record any unavailable checks explicitly rather than reporting them as successful.
+## Technical details
+- Step 1 is a single row insert into `remote_servers` (`kind='mcp'`, `auth_type='oauth'`, owner = the hub owner); OAuth discovery, client registration and PKCE run through the existing `startRemoteOAuth` flow when Connect is pressed.
+- Files likely touched in step 5: `src/lib/conversations.server.ts` (pass the server name as `fallbackSpeaker`, build the pull prompt from it), `src/lib/transcript-parse.ts` (no hardcoded default), `src/lib/mcp/tools/pull-conversation.ts` (description), `src/routes/_authenticated/conversations.tsx` (copy, speaker check), `src/lib/live-relay.server.ts` (prompt text).
+- After changing MCP tool text: bump `MCP_BUILD_MARKER` and re-extract the manifest.
+- Sign-in at Animate can only be done by you, so the connection test and a real `ask` call are verified after step 2.
