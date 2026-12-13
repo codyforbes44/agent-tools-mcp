@@ -45,3 +45,7 @@
 - [x] Tests (156) and preview check with sample data at desktop and phone widths
 - [ ] Owner-session check with real messages — needs the hub owner's sign-in
 - [ ] Finish Asami's inbox link in the Animates app (owner step)
+
+# Local models page
+- [x] Local models page: lists Ollama models on this computer, Run opens a streamed chat (Stop, Clear, switch model), setup steps when Ollama isn't reachable
+- [ ] Real chat with a model on the owner's PC — needs the owner's computer and the one-time Ollama setting

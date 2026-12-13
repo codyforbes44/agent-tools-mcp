@@ -24,6 +24,7 @@ import { Route as AuthenticatedConversationsRouteImport } from './routes/_authen
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedFilesRouteImport } from './routes/_authenticated/files'
 import { Route as AuthenticatedGameRouteImport } from './routes/_authenticated/game'
+import { Route as AuthenticatedLocalModelsRouteImport } from './routes/_authenticated/local-models'
 import { Route as AuthenticatedRemoteServersRouteImport } from './routes/_authenticated/remote-servers'
 import { Route as AuthenticatedSecretsRouteImport } from './routes/_authenticated/secrets'
 import { Route as AuthenticatedZapierRouteImport } from './routes/_authenticated/zapier'
@@ -122,6 +123,12 @@ const AuthenticatedGameRoute = AuthenticatedGameRouteImport.update({
   path: '/game',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedLocalModelsRoute =
+  AuthenticatedLocalModelsRouteImport.update({
+    id: '/local-models',
+    path: '/local-models',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedRemoteServersRoute =
   AuthenticatedRemoteServersRouteImport.update({
     id: '/remote-servers',
@@ -248,6 +255,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/files': typeof AuthenticatedFilesRoute
   '/game': typeof AuthenticatedGameRoute
+  '/local-models': typeof AuthenticatedLocalModelsRoute
   '/remote-servers': typeof AuthenticatedRemoteServersRoute
   '/secrets': typeof AuthenticatedSecretsRoute
   '/zapier': typeof AuthenticatedZapierRoute
@@ -284,6 +292,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/files': typeof AuthenticatedFilesRoute
   '/game': typeof AuthenticatedGameRoute
+  '/local-models': typeof AuthenticatedLocalModelsRoute
   '/remote-servers': typeof AuthenticatedRemoteServersRoute
   '/secrets': typeof AuthenticatedSecretsRoute
   '/zapier': typeof AuthenticatedZapierRoute
@@ -323,6 +332,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/files': typeof AuthenticatedFilesRoute
   '/_authenticated/game': typeof AuthenticatedGameRoute
+  '/_authenticated/local-models': typeof AuthenticatedLocalModelsRoute
   '/_authenticated/remote-servers': typeof AuthenticatedRemoteServersRoute
   '/_authenticated/secrets': typeof AuthenticatedSecretsRoute
   '/_authenticated/zapier': typeof AuthenticatedZapierRoute
@@ -362,6 +372,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/files'
     | '/game'
+    | '/local-models'
     | '/remote-servers'
     | '/secrets'
     | '/zapier'
@@ -398,6 +409,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/files'
     | '/game'
+    | '/local-models'
     | '/remote-servers'
     | '/secrets'
     | '/zapier'
@@ -436,6 +448,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/files'
     | '/_authenticated/game'
+    | '/_authenticated/local-models'
     | '/_authenticated/remote-servers'
     | '/_authenticated/secrets'
     | '/_authenticated/zapier'
@@ -583,6 +596,13 @@ declare module '@tanstack/react-router' {
       path: '/game'
       fullPath: '/game'
       preLoaderRoute: typeof AuthenticatedGameRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/local-models': {
+      id: '/_authenticated/local-models'
+      path: '/local-models'
+      fullPath: '/local-models'
+      preLoaderRoute: typeof AuthenticatedLocalModelsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/remote-servers': {
@@ -745,6 +765,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFilesRoute: typeof AuthenticatedFilesRoute
   AuthenticatedGameRoute: typeof AuthenticatedGameRoute
+  AuthenticatedLocalModelsRoute: typeof AuthenticatedLocalModelsRoute
   AuthenticatedRemoteServersRoute: typeof AuthenticatedRemoteServersRoute
   AuthenticatedSecretsRoute: typeof AuthenticatedSecretsRoute
   AuthenticatedZapierRoute: typeof AuthenticatedZapierRoute
@@ -762,6 +783,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFilesRoute: AuthenticatedFilesRoute,
   AuthenticatedGameRoute: AuthenticatedGameRoute,
+  AuthenticatedLocalModelsRoute: AuthenticatedLocalModelsRoute,
   AuthenticatedRemoteServersRoute: AuthenticatedRemoteServersRoute,
   AuthenticatedSecretsRoute: AuthenticatedSecretsRoute,
   AuthenticatedZapierRoute: AuthenticatedZapierRoute,

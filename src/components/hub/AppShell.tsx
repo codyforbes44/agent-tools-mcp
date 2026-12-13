@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Activity, Bot, FileStack, KeyRound, KeySquare, LayoutDashboard, Gamepad2, HeartHandshake, MessagesSquare, Network, Plug, Zap } from "lucide-react";
+import { Activity, Bot, Cpu, FileStack, KeyRound, KeySquare, LayoutDashboard, Gamepad2, HeartHandshake, MessagesSquare, Network, Plug, Zap } from "lucide-react";
 import { HubShell } from "./HubShell";
 
 const NAV = [
@@ -7,6 +7,7 @@ const NAV = [
   { to: "/files", label: "Files", icon: FileStack },
   { to: "/secrets", label: "Secrets", icon: KeyRound },
   { to: "/agents", label: "Agents", icon: Bot },
+  { to: "/local-models", label: "Local models", icon: Cpu },
   { to: "/remote-servers", label: "Remote servers", icon: Network },
   { to: "/companions", label: "Companions", icon: HeartHandshake },
   { to: "/conversations", label: "Conversations", icon: MessagesSquare },
