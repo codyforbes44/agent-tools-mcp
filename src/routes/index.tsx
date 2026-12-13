@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { BRAND, BRAND_DESCRIPTION, BRAND_TAGLINE, SITE_URL } from "@/lib/brand";
 import type { PlanValue } from "@/lib/waitlist-rules";
-import shareImage from "@/assets/wardcove-share-image.png.asset.json";
+import { SHARE_IMAGE_META } from "@/lib/share-image";
 import { WardcoveMark } from "@/components/marketing/WardcoveMark";
 import { WaitlistForm } from "@/components/marketing/WaitlistForm";
 import { Developers, ExamplePanel, Eyebrow, Features, HowItWorks, Integrations, Pricing, Problem, Promises, Questions, SectionHeading, Trust } from "@/components/marketing/sections";
@@ -19,10 +19,7 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SITE_URL}/` },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:image", content: `${SITE_URL}${shareImage.url}` },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { name: "twitter:image", content: `${SITE_URL}${shareImage.url}` },
+      ...SHARE_IMAGE_META,
     ],
     links: [{ rel: "canonical", href: `${SITE_URL}/` }],
     scripts: [

@@ -1,6 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { SITE_URL } from "@/lib/brand";
+import { SHARE_IMAGE_META } from "@/lib/share-image";
 import { WardcoveMark } from "@/components/marketing/WardcoveMark";
 import { supabase } from "@/integrations/supabase/client";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
@@ -21,7 +23,9 @@ export const Route = createFileRoute("/login")({
       { property: "og:title", content: "Sign in — Wardcove" },
       { property: "og:description", content: "Sign in to manage the resources your AI agents can reach." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: `${SITE_URL}/login` },
       { name: "twitter:card", content: "summary_large_image" },
+      ...SHARE_IMAGE_META,
     ],
   }),
   component: LoginPage,
