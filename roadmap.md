@@ -71,3 +71,7 @@
 # Local models page
 - [x] Local models page: lists Ollama models on this computer, Run opens a streamed chat (Stop, Clear, switch model), setup steps when Ollama isn't reachable
 - [ ] Real chat with a model on the owner's PC — needs the owner's computer and the one-time Ollama setting
+
+# Local models persona and knowledge
+- [x] Persona and knowledge documents per model, from Hub Files or this PC, kept in the browser (checked with a stand-in for Ollama at phone and desktop size)
+- [ ] Try with real Ollama, a real Hub file and with no internet on the live site — needs the owner's PC after publishing

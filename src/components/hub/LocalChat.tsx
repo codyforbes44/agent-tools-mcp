@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Mic, Send, Square, Trash2, Volume2, VolumeX } from "lucide-react";
 import { OLLAMA_BASE, ollamaErrorHint, parseChatChunk, trimHistory, type LocalChatMessage, type LocalModel } from "@/lib/local-models";
 import {
@@ -7,6 +7,7 @@ import {
   type HandsFreeEvent, type HandsFreePhase,
 } from "@/lib/local-voice";
 import { LocalSpeaker } from "@/lib/local-speaker";
+import { CONTEXT_TOKENS, buildSystemPrompt, chunkDocument, matchQuery, rankChunks, type Chunk, type LocalDoc } from "@/lib/local-knowledge";
 import { Section } from "@/components/hub/blocks";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -23,8 +24,11 @@ const readPref = (key: string): string | null => { try { return window.localStor
 const writePref = (key: string, value: string) => { try { window.localStorage.setItem(key, value); } catch { /* preference just isn't remembered */ } };
 
 export function LocalChat({
-  model, models, onSwitch, voiceReady, ttsAvailable,
-}: { model: string; models: LocalModel[]; onSwitch: (name: string) => void; voiceReady: boolean; ttsAvailable: boolean }) {
+  model, models, onSwitch, voiceReady, ttsAvailable, persona, knowledge,
+}: {
+  model: string; models: LocalModel[]; onSwitch: (name: string) => void; voiceReady: boolean; ttsAvailable: boolean;
+  persona: LocalDoc | null; knowledge: LocalDoc[];
+}) {
   const [messages, setMessages] = useState<LocalChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -52,6 +56,11 @@ export function LocalChat({
   readAloudRef.current = readAloud;
   voiceRef.current = voice;
   messagesRef.current = messages;
+  const chunks = useMemo(() => knowledge.flatMap(chunkDocument), [knowledge]);
+  const chunksRef = useRef<Chunk[]>([]);
+  const personaRef = useRef<LocalDoc | null>(null);
+  chunksRef.current = chunks;
+  personaRef.current = persona;
 
   const speaker = () => {
     if (!speakerRef.current) {
@@ -102,7 +111,9 @@ export function LocalChat({
     const text = (spoken ?? draft).trim();
     if (!text || busy) return false;
     const history = [...messagesRef.current, { role: "user" as const, content: text }];
-    setMessages([...history, { role: "assistant", content: "" }]);
+    // Built in the browser: the persona plus the passages that match this question go only to Ollama.
+    const built = buildSystemPrompt(personaRef.current, rankChunks(matchQuery(history.filter((m) => m.role === "user").map((m) => m.content)), chunksRef.current));
+    setMessages([...history, { role: "assistant", content: "", ...(built.sources.length > 0 ? { sources: built.sources } : {}) }]);
     if (spoken === undefined) setDraft("");
     setError(null);
     setNotice(null);
@@ -126,7 +137,7 @@ export function LocalChat({
       setMessages((cur) => {
         const last = cur[cur.length - 1];
         if (!last || last.role !== "assistant") return cur;
-        return [...cur.slice(0, -1), { role: "assistant", content: last.content + piece }];
+        return [...cur.slice(0, -1), { ...last, content: last.content + piece }];
       });
       speakNew(false);
     };
@@ -134,7 +145,14 @@ export function LocalChat({
       const res = await fetch(`${OLLAMA_BASE}/api/chat`, {
         method: "POST", signal: ctl.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model, stream: true, messages: trimHistory(history) }),
+        body: JSON.stringify({
+          model, stream: true,
+          messages: [
+            ...(built.system ? [{ role: "system", content: built.system }] : []),
+            ...trimHistory(history).map((m) => ({ role: m.role, content: m.content })),
+          ],
+          ...(built.system ? { options: { num_ctx: CONTEXT_TOKENS } } : {}),
+        }),
       });
       if (!res.ok || !res.body) { setError(ollamaErrorHint(res.status)); return false; }
       const reader = res.body.getReader();
@@ -322,7 +340,12 @@ export function LocalChat({
 
   return (
     <Section
-      title={<span className="font-mono">{model}</span>}
+      title={
+        <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <span className="font-mono">{model}</span>
+          {persona && <span className="text-xs font-normal text-muted-foreground">as {persona.name.replace(/\.[a-z0-9]+$/i, "")}</span>}
+        </span>
+      }
       actions={
         <>
           {models.length > 1 && (
@@ -343,7 +366,7 @@ export function LocalChat({
       }
     >
       <div className="max-h-[55dvh] min-h-48 space-y-3 overflow-y-auto pr-1" aria-live="polite" aria-label={`Chat with ${model}`}>
-        {messages.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">Say something to {model}. This chat stays on this computer and disappears when you leave the page.</p>}
+        {messages.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">Say something to {model}{persona ? `, speaking as ${persona.name.replace(/\.[a-z0-9]+$/i, "")}` : ""}. This chat stays on this computer and disappears when you leave the page.</p>}
         {messages.map((m, i) => <Bubble key={i} message={m} />)}
         <div ref={endRef} />
       </div>
@@ -457,6 +480,9 @@ function Bubble({ message }: { message: LocalChatMessage }) {
         {parts.answer
           ? <p className="whitespace-pre-wrap break-words">{parts.answer}</p>
           : !parts.thinking && <span className="text-muted-foreground">Thinking…</span>}
+        {message.sources && message.sources.length > 0 && (
+          <p className="mt-1.5 border-t pt-1.5 text-xs text-muted-foreground">Used: {message.sources.join(", ")}</p>
+        )}
       </div>
     </div>
   );

@@ -4,6 +4,8 @@ import { Cpu, Download, Play, RefreshCw } from "lucide-react";
 import { OLLAMA_BASE, formatBytes, ollamaErrorHint, originsCommand, parseOllamaTags, type LocalModel } from "@/lib/local-models";
 import { CHATTERBOX_CHECK_COMMAND, HELPER_FILE, WHISPER_BASE, helperCommand, parseHelperHealth } from "@/lib/local-voice";
 import { LocalChat } from "@/components/hub/LocalChat";
+import { LocalPersonaCard } from "@/components/hub/LocalPersonaCard";
+import { useLocalDocs } from "@/hooks/use-local-docs";
 import { pageHead } from "@/lib/head";
 import { PageHeader, EmptyState } from "@/components/hub/AppShell";
 import { CopyButton, ListSkeleton, Section } from "@/components/hub/blocks";
@@ -25,6 +27,7 @@ function LocalModelsPage() {
   const [models, setModels] = useState<LocalModel[]>([]);
   const [active, setActive] = useState<string | null>(null);
   const [voice, setVoice] = useState<Voice>({ state: "checking" });
+  const localDocs = useLocalDocs(active);
 
   const checkVoice = useCallback(async (signal?: AbortSignal) => {
     setVoice({ state: "checking" });
@@ -92,6 +95,7 @@ function LocalModelsPage() {
 
       {models.length > 0 && status.state !== "down" && (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+          <div className="grid content-start gap-6">
           <Section title="Installed models">
             <ul className="divide-y divide-border">
               {models.map((m) => (
@@ -120,9 +124,11 @@ function LocalModelsPage() {
               ))}
             </ul>
           </Section>
+          {active && <LocalPersonaCard model={active} state={localDocs} />}
+          </div>
 
           {active ? (
-            <LocalChat key={active} model={active} models={chatModels} onSwitch={setActive} voiceReady={voice.state === "ready"} ttsAvailable={voice.state === "ready" && voice.tts} />
+            <LocalChat key={`${active}:${localDocs.assignment.personaDocId ?? ""}`} persona={localDocs.persona} knowledge={localDocs.knowledge} model={active} models={chatModels} onSwitch={setActive} voiceReady={voice.state === "ready"} ttsAvailable={voice.state === "ready" && voice.tts} />
           ) : (
             <EmptyState icon={Play} title="Pick a model to chat" body="Press Run next to a model. The first reply can take a moment while the model loads." />
           )}

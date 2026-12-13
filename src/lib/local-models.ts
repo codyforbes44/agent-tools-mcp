@@ -15,7 +15,8 @@ export type LocalModel = {
   /** False for embedding-only models, which cannot hold a conversation. */
   chat: boolean;
 };
-export type LocalChatMessage = { role: "user" | "assistant"; content: string };
+/** `sources` names the knowledge documents a reply was given; it is shown, never sent to the model. */
+export type LocalChatMessage = { role: "user" | "assistant"; content: string; sources?: string[] };
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown) => (typeof v === "string" ? v : "");
