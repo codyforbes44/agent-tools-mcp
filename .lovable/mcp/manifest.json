@@ -408,7 +408,7 @@
       {
         "name": "list_instructions",
         "title": "List instructions",
-        "description": "List instructions that remote servers sent to the hub's inbox, from servers this agent may read. Unread only by default.",
+        "description": "List instructions that remote servers sent to the hub's inbox, from servers this agent may read. Only messages the owner approved; unread only by default.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
