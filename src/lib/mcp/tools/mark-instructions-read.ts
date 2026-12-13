@@ -18,7 +18,7 @@ export default defineTool({
     }
     const { data } = await s.supabase.from("remote_instructions")
       .update({ read_at: new Date().toISOString(), read_by_agent_id: s.agent.id })
-      .in("id", ids).in("server_id", serverIds).select("id");
+      .in("id", ids).in("server_id", serverIds).not("approved_at", "is", null).select("id");
     await log(s, "mark_instructions_read", null, true, `${data?.length ?? 0} marked`);
     return { content: [{ type: "text", text: `Marked ${data?.length ?? 0} as read.` }], structuredContent: { marked: data?.length ?? 0 } };
   },

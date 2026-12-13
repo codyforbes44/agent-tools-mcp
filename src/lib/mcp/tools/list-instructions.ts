@@ -6,7 +6,7 @@ import { wrapUntrustedExternalContent } from "@/lib/remote-content";
 export default defineTool({
   name: "list_instructions",
   title: "List instructions",
-  description: "List instructions that remote servers sent to the hub's inbox, from servers this agent may read. Unread only by default.",
+  description: "List instructions that remote servers sent to the hub's inbox, from servers this agent may read. Only messages the owner approved; unread only by default.",
   inputSchema: {
     server: z.string().min(1).max(80).optional().describe("Only this server (name from list_remote_servers)."),
     include_read: z.boolean().optional().describe("Also include already-read instructions."),
@@ -24,7 +24,7 @@ export default defineTool({
     }
     const names = new Map(allowed.map((g) => [g.server_id, g.remote_servers?.name ?? ""]));
     let q = s.supabase.from("remote_instructions").select("id, server_id, text, created_at, read_at")
-      .in("server_id", [...names.keys()]).order("created_at", { ascending: true }).limit(limit ?? 20);
+      .in("server_id", [...names.keys()]).not("approved_at", "is", null).order("created_at", { ascending: true }).limit(limit ?? 20);
     if (!include_read) q = q.is("read_at", null);
     const { data } = await q;
     const instructions = (data ?? []).map((r) => ({ id: r.id, server: r.server_id === null ? "" : names.get(r.server_id) ?? "", text: r.text, created_at: r.created_at, read: r.read_at !== null }));

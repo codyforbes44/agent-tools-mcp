@@ -18,6 +18,7 @@ import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } fr
 import { Route as AuthenticatedActivityRouteImport } from './routes/_authenticated/activity'
 import { Route as AuthenticatedAgentsRouteImport } from './routes/_authenticated/agents'
 import { Route as AuthenticatedApiKeysRouteImport } from './routes/_authenticated/api-keys'
+import { Route as AuthenticatedCompanionsRouteImport } from './routes/_authenticated/companions'
 import { Route as AuthenticatedConnectRouteImport } from './routes/_authenticated/connect'
 import { Route as AuthenticatedConversationsRouteImport } from './routes/_authenticated/conversations'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -88,6 +89,11 @@ const AuthenticatedAgentsRoute = AuthenticatedAgentsRouteImport.update({
 const AuthenticatedApiKeysRoute = AuthenticatedApiKeysRouteImport.update({
   id: '/api-keys',
   path: '/api-keys',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCompanionsRoute = AuthenticatedCompanionsRouteImport.update({
+  id: '/companions',
+  path: '/companions',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedConnectRoute = AuthenticatedConnectRouteImport.update({
@@ -236,6 +242,7 @@ export interface FileRoutesByFullPath {
   '/activity': typeof AuthenticatedActivityRoute
   '/agents': typeof AuthenticatedAgentsRoute
   '/api-keys': typeof AuthenticatedApiKeysRoute
+  '/companions': typeof AuthenticatedCompanionsRoute
   '/connect': typeof AuthenticatedConnectRoute
   '/conversations': typeof AuthenticatedConversationsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -271,6 +278,7 @@ export interface FileRoutesByTo {
   '/activity': typeof AuthenticatedActivityRoute
   '/agents': typeof AuthenticatedAgentsRoute
   '/api-keys': typeof AuthenticatedApiKeysRoute
+  '/companions': typeof AuthenticatedCompanionsRoute
   '/connect': typeof AuthenticatedConnectRoute
   '/conversations': typeof AuthenticatedConversationsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -309,6 +317,7 @@ export interface FileRoutesById {
   '/_authenticated/activity': typeof AuthenticatedActivityRoute
   '/_authenticated/agents': typeof AuthenticatedAgentsRoute
   '/_authenticated/api-keys': typeof AuthenticatedApiKeysRoute
+  '/_authenticated/companions': typeof AuthenticatedCompanionsRoute
   '/_authenticated/connect': typeof AuthenticatedConnectRoute
   '/_authenticated/conversations': typeof AuthenticatedConversationsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -347,6 +356,7 @@ export interface FileRouteTypes {
     | '/activity'
     | '/agents'
     | '/api-keys'
+    | '/companions'
     | '/connect'
     | '/conversations'
     | '/dashboard'
@@ -382,6 +392,7 @@ export interface FileRouteTypes {
     | '/activity'
     | '/agents'
     | '/api-keys'
+    | '/companions'
     | '/connect'
     | '/conversations'
     | '/dashboard'
@@ -419,6 +430,7 @@ export interface FileRouteTypes {
     | '/_authenticated/activity'
     | '/_authenticated/agents'
     | '/_authenticated/api-keys'
+    | '/_authenticated/companions'
     | '/_authenticated/connect'
     | '/_authenticated/conversations'
     | '/_authenticated/dashboard'
@@ -529,6 +541,13 @@ declare module '@tanstack/react-router' {
       path: '/api-keys'
       fullPath: '/api-keys'
       preLoaderRoute: typeof AuthenticatedApiKeysRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/companions': {
+      id: '/_authenticated/companions'
+      path: '/companions'
+      fullPath: '/companions'
+      preLoaderRoute: typeof AuthenticatedCompanionsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/connect': {
@@ -720,6 +739,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedActivityRoute: typeof AuthenticatedActivityRoute
   AuthenticatedAgentsRoute: typeof AuthenticatedAgentsRoute
   AuthenticatedApiKeysRoute: typeof AuthenticatedApiKeysRoute
+  AuthenticatedCompanionsRoute: typeof AuthenticatedCompanionsRoute
   AuthenticatedConnectRoute: typeof AuthenticatedConnectRoute
   AuthenticatedConversationsRoute: typeof AuthenticatedConversationsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
@@ -736,6 +756,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedActivityRoute: AuthenticatedActivityRoute,
   AuthenticatedAgentsRoute: AuthenticatedAgentsRoute,
   AuthenticatedApiKeysRoute: AuthenticatedApiKeysRoute,
+  AuthenticatedCompanionsRoute: AuthenticatedCompanionsRoute,
   AuthenticatedConnectRoute: AuthenticatedConnectRoute,
   AuthenticatedConversationsRoute: AuthenticatedConversationsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,

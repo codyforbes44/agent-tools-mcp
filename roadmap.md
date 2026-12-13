@@ -38,3 +38,10 @@
 - [ ] Switch summaries and voice transport to Google Gemini with existing server-only credentials
 - [ ] Provide Gemini cron authentication without editing platform-generated modules; verify schedule usage
 - [ ] Add integration/regression tests, run full suite, verify production build and provider calls
+
+# Companion dashboard
+- [x] Companions page: companions, their inboxes, queue of messages waiting for approval (approve, approve all, delete)
+- [x] Agents only get approved inbox messages (list_instructions, mark_instructions_read)
+- [x] Tests (156) and preview check with sample data at desktop and phone widths
+- [ ] Owner-session check with real messages — needs the hub owner's sign-in
+- [ ] Finish Asami's inbox link in the Animates app (owner step)

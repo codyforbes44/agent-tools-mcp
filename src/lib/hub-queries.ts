@@ -138,6 +138,21 @@ export const instructionsQuery = (serverId: string) =>
     refetchInterval: 15_000,
   });
 
+/** Inbox messages from every remote server, newest first; the Companions page filters to companions. */
+export const companionMessagesQuery = queryOptions({
+  queryKey: ["remote-instructions", "all"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("remote_instructions")
+      .select("id, server_id, text, created_at, read_at, approved_at")
+      .order("created_at", { ascending: false })
+      .limit(300);
+    if (error) throw error;
+    return data;
+  },
+  refetchInterval: 15_000,
+});
+
 async function fetchConversations() {
   const { data, error } = await supabase
     .from("conversation_entries")
