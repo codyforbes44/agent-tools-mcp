@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import {
-  Activity, Bot, Check, Cpu, Eye, FileStack, HeartHandshake, KeyRound, KeySquare, Lock, Mic, Network, Plug, ShieldCheck, SlidersHorizontal,
+  Activity, Bot, Check, MessagesSquare, Sparkles, UserCheck, Cpu, Eye, FileStack, HeartHandshake, KeyRound, KeySquare, Lock, Mic, Network, Plug, ShieldCheck, SlidersHorizontal,
 } from "lucide-react";
 import { PLANS, type PlanValue } from "@/lib/waitlist-rules";
 import { cn } from "@/lib/utils";
@@ -169,6 +169,40 @@ export function HowItWorks() {
   );
 }
 
+const INTEGRATIONS = [
+  { icon: Bot, name: "Claude Duo", how: "Signs in by itself", proof: "Connected on its own and read only the files and instructions it was allowed to see." },
+  { icon: Sparkles, name: "Grok Bot", how: "Signs in by itself", proof: "Connected on its own, then answered typed chat and a voice call from inside the Hub." },
+  { icon: UserCheck, name: "Meta Muse", how: "Signs in with its own account", proof: "Three assistants, each with its own sign-in, its own folder and its own record of activity." },
+  { icon: MessagesSquare, name: "Animates.AI", how: "Reached through Wardcove", proof: "Companions answer questions through the Hub, and their messages wait for your approval." },
+];
+
+export function Integrations() {
+  return (
+    <section id="integrations" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 sm:py-20">
+      <SectionHeading eyebrow="Works with" title="Already working with the assistants people use." body="These four are connected and in use in a working Wardcove Hub today." />
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {INTEGRATIONS.map((i) => (
+          <li key={i.name} className="rounded-lg border bg-card p-5">
+            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+              <span className="flex size-9 items-center justify-center rounded-md border border-primary/40 text-primary">
+                <i.icon className="size-4" aria-hidden="true" />
+              </span>
+              <h3 className="truncate font-semibold">{i.name}</h3>
+            </div>
+            <p className="mt-4 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
+              <Check className="size-3 text-primary" aria-hidden="true" />
+              {i.how}
+            </p>
+            <p className="mt-3 text-sm text-muted-foreground">{i.proof}</p>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-6 text-sm">Tested in a working Wardcove Hub. Any assistant that speaks the Model Context Protocol can connect the same way.</p>
+      <p className="mt-2 text-xs text-muted-foreground">Product names belong to their owners. Wardcove is not affiliated with or endorsed by them.</p>
+    </section>
+  );
+}
+
 const DEV_POINTS = [
   { icon: Plug, text: "One address to connect any assistant that speaks MCP." },
   { icon: KeySquare, text: "Keys for scripts and automations that can't sign in." },
@@ -273,7 +307,7 @@ export function Pricing({ onChoose }: { onChoose: (plan: PlanValue) => void }) {
 
 const QUESTIONS = [
   { q: "Can I use Wardcove today?", a: "Not yet. Wardcove is in private use while we prepare to open it. Join the waitlist and we'll write to you when it's ready." },
-  { q: "Which assistants does it work with?", a: "Any assistant or tool that can connect to a Model Context Protocol (MCP) server, plus scripts and automations using a key." },
+  { q: "Which assistants does it work with?", a: "It is already in use with Claude Duo, Grok Bot, Meta Muse and Animates.AI. Any other assistant or tool that can connect to a Model Context Protocol (MCP) server works the same way, as do scripts and automations using a key." },
   { q: "Can an agent see all my secrets?", a: "No. An agent can only read the secrets you granted to that agent. Everything else is refused, and the attempt is recorded." },
   { q: "Do I need my own model keys?", a: "Yes. You bring the keys for the models you use and store them in the vault. Models installed on your own PC need no key." },
   { q: "Will the prices change?", a: "They might. The prices shown are what we plan to charge; people on the waitlist are told first if that changes." },

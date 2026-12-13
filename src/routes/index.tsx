@@ -5,7 +5,7 @@ import type { PlanValue } from "@/lib/waitlist-rules";
 import shareImage from "@/assets/wardcove-share-image.png.asset.json";
 import { WardcoveMark } from "@/components/marketing/WardcoveMark";
 import { WaitlistForm } from "@/components/marketing/WaitlistForm";
-import { Developers, ExamplePanel, Eyebrow, Features, HowItWorks, Pricing, Problem, Promises, Questions, SectionHeading, Trust } from "@/components/marketing/sections";
+import { Developers, ExamplePanel, Eyebrow, Features, HowItWorks, Integrations, Pricing, Problem, Promises, Questions, SectionHeading, Trust } from "@/components/marketing/sections";
 
 const TITLE = `${BRAND} — a private home for your AI agents`;
 
@@ -59,6 +59,7 @@ function HomePage() {
           </a>
           <nav aria-label="Main" className="flex shrink-0 items-center gap-4 sm:gap-6">
             <a href="#features" className={`${linkClass} hidden md:inline`}>Features</a>
+            <a href="#integrations" className={`${linkClass} hidden md:inline`}>Works with</a>
             <a href="#pricing" className={`${linkClass} hidden md:inline`}>Pricing</a>
             <a href="#questions" className={`${linkClass} hidden md:inline`}>Questions</a>
             <Link to="/dashboard" className={linkClass}>Sign in</Link>
@@ -93,6 +94,7 @@ function HomePage() {
         <Promises />
         <Features />
         <HowItWorks />
+        <Integrations />
         <Developers />
         <Trust />
         <Pricing onChoose={setPlan} />
