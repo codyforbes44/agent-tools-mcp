@@ -23,7 +23,7 @@ const offlineCache = VitePWA({
   devOptions: { enabled: false },
   workbox: {
     navigateFallback: null,
-    globPatterns: ["**/*.{js,css,ico,svg,woff2}"],
+    globPatterns: ["**/*.{js,css,ico,svg,woff2,py}"],
     cleanupOutdatedCaches: true,
     runtimeCaching: [
       {
