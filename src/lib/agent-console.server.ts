@@ -5,6 +5,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { remoteToolRefusal } from "./agent-dashboard-rules";
 import { metaRefusal } from "./meta-model-rules";
 import { XAI_ACTIVITY_TOOLS, trimXaiHistory, utcDayStart, xaiDailyCapRefusal, xaiRefusal, type XaiTurn } from "./xai-model-rules";
+import { AGENT_MODEL_ACTIVITY_TOOLS, agentModelCapRefusal, agentModelRefusal, isModelProvider } from "./agent-model-rules";
 import { consoleAgentRefusal } from "./console-rules";
 import { agentFileFilter } from "./file-directory";
 
@@ -16,13 +17,16 @@ export type ConsoleAgent = {
   revoked: boolean;
   allow_meta_model: boolean;
   allow_xai_model: boolean;
+  model_provider: string | null;
+  model_id: string | null;
+  model_secret_id: string | null;
   meta_model_daily_cap: number;
   file_access: string;
   user_id: string | null;
   /** Activity prefix: "console" for the owner acting, "dashboard" for the agent's own account. */
   logAs?: "console" | "dashboard";
 };
-const AGENT_COLS = "id, name, owner_id, revoked, allow_meta_model, allow_xai_model, meta_model_daily_cap, file_access, user_id";
+const AGENT_COLS = "id, name, owner_id, revoked, allow_meta_model, allow_xai_model, model_provider, model_id, model_secret_id, meta_model_daily_cap, file_access, user_id";
 export type ConsoleResult = { ok: boolean; text: string; external?: string };
 
 /** Owner-only: load the agent the console acts for. */
@@ -151,6 +155,43 @@ export async function runConsoleXai(sb: Sb, agent: ConsoleAgent, history: XaiTur
     console.error("console xai call failed", e);
     await logConsole(sb, agent, "ask_xai_model", null, false, e instanceof Error ? e.message.slice(0, 300) : "xAI call failed");
     return { ok: false, text: "xAI could not answer. Try again later." };
+  }
+}
+
+/** Text chat with the agent's assigned model, paid by a vault key that must be granted to the agent. Message text is never logged. */
+export async function runConsoleAgentModel(sb: Sb, agent: ConsoleAgent, history: XaiTurn[]): Promise<ConsoleResult> {
+  const fail = async (text: string) => {
+    await logConsole(sb, agent, "ask_agent_model", agent.model_id, false, text);
+    return { ok: false, text };
+  };
+  const { data: secret } = agent.model_secret_id
+    ? await sb.from("secrets").select("id, name, ciphertext").eq("id", agent.model_secret_id).maybeSingle()
+    : { data: null };
+  const { data: grant } = secret
+    ? await sb.from("secret_grants").select("secret_id").eq("agent_id", agent.id).eq("secret_id", secret.id).maybeSingle()
+    : { data: null };
+  const refusal = agentModelRefusal(agent, secret ? { name: secret.name, granted: !!grant } : null);
+  if (refusal || !secret || !isModelProvider(agent.model_provider) || !agent.model_id) return fail(refusal ?? "No model is assigned to this agent.");
+  const { count, error } = await sb
+    .from("activity_log")
+    .select("id", { count: "exact", head: true })
+    .eq("agent_id", agent.id)
+    .in("tool", [...AGENT_MODEL_ACTIVITY_TOOLS])
+    .gte("created_at", utcDayStart());
+  if (error) throw new Error("Could not check daily model usage.");
+  const capRefusal = agentModelCapRefusal(count ?? 0, agent.meta_model_daily_cap);
+  if (capRefusal) return fail(capRefusal);
+  const started = Date.now();
+  try {
+    const { askAgentModel } = await import("./agent-model.server");
+    const text = await askAgentModel({ provider: agent.model_provider, model: agent.model_id, ciphertext: secret.ciphertext, agentName: agent.name, turns: trimXaiHistory(history) });
+    await logConsole(sb, agent, "ask_agent_model", agent.model_id, true, `${Date.now() - started} ms`);
+    return { ok: true, text };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message.slice(0, 300) : "Model call failed";
+    console.error("agent model call failed", msg);
+    await logConsole(sb, agent, "ask_agent_model", agent.model_id, false, msg);
+    return { ok: false, text: "The model could not answer. Check the model name and key, then try again." };
   }
 }
 

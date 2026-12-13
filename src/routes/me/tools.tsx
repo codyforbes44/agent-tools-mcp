@@ -11,7 +11,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { EmptyState, PageHeader } from "@/components/hub/AppShell";
 import { ListSkeleton, Section } from "@/components/hub/blocks";
 import { myToolsQuery, type CachedTool } from "@/lib/agent-queries";
-import { askMyMetaModel, askMyXai, runMyRemoteTool } from "@/lib/agent-tools.functions";
+import { agentModelLabel } from "@/lib/agent-model-rules";
+import { askMyAgentModel, askMyMetaModel, askMyXai, runMyRemoteTool } from "@/lib/agent-tools.functions";
 
 export const Route = createFileRoute("/me/tools")({
   head: () => ({ meta: [{ title: "Tools · My agent dashboard" }] }),
@@ -28,9 +29,10 @@ function MyTools() {
     <>
       <PageHeader eyebrow="Agent" title="Tools" description="Run the tools the owner granted you. Every run shows on your Activity page." />
       <div className="space-y-4">
-        {agent.allow_xai_model && <XaiChat />}
+        {agentModelLabel(agent) && <ChatBox id="model" title={agentModelLabel(agent) ?? "Model"} fn={askMyAgentModel} />}
+        {agent.allow_xai_model && <ChatBox id="xai" title="xAI chat" fn={askMyXai} />}
         {agent.allow_meta_model && <MetaRunner />}
-        {servers.isLoading ? <ListSkeleton rows={2} /> : !servers.data?.length ? (agent.allow_xai_model || agent.allow_meta_model) ? null : (
+        {servers.isLoading ? <ListSkeleton rows={2} /> : !servers.data?.length ? (agent.allow_xai_model || agent.allow_meta_model || agentModelLabel(agent)) ? null : (
           <EmptyState icon={Network} title="No remote servers yet" body="The owner hasn't granted you a remote server." />
         ) : (
           servers.data.map((s) => <ServerRunner key={s.serverId} server={s.name} tools={s.tools} allTools={s.allTools} allowFiles={s.allowFiles} />)
@@ -48,8 +50,8 @@ function ResultBox({ r }: { r: Result }) {
 
 type Turn = { role: "user" | "assistant"; content: string };
 
-function XaiChat() {
-  const ask = useServerFn(askMyXai);
+function ChatBox({ id, title, fn }: { id: string; title: string; fn: typeof askMyXai }) {
+  const ask = useServerFn(fn);
   const qc = useQueryClient();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
@@ -73,7 +75,7 @@ function XaiChat() {
     m.mutate(history);
   }
   return (
-    <Section title={<span className="flex items-center gap-2"><MessageSquare className="size-4 text-primary" /> xAI chat</span>}>
+    <Section title={<span className="flex items-center gap-2"><MessageSquare className="size-4 text-primary" /> {title}</span>}>
       {turns.length > 0 && (
         <div className="mb-3 max-h-[60dvh] space-y-2 overflow-y-auto" aria-live="polite">
           {turns.map((t, i) => (
@@ -83,9 +85,9 @@ function XaiChat() {
         </div>
       )}
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
-        <Label htmlFor="xai-message" className="sr-only">Message</Label>
+        <Label htmlFor={`${id}-message`} className="sr-only">Message</Label>
         <Textarea
-          id="xai-message" placeholder="Write a message…" rows={2} value={text} className="text-base sm:text-sm"
+          id={`${id}-message`} placeholder="Write a message…" rows={2} value={text} className="text-base sm:text-sm"
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit(); }}
         />

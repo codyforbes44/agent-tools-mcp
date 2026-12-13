@@ -117,8 +117,12 @@ export type Database = {
           created_at: string
           file_access: string
           id: string
+          kind: string
           last_seen_at: string | null
           meta_model_daily_cap: number
+          model_id: string | null
+          model_provider: string | null
+          model_secret_id: string | null
           name: string
           owner_id: string
           revoked: boolean
@@ -133,8 +137,12 @@ export type Database = {
           created_at?: string
           file_access?: string
           id?: string
+          kind?: string
           last_seen_at?: string | null
           meta_model_daily_cap?: number
+          model_id?: string | null
+          model_provider?: string | null
+          model_secret_id?: string | null
           name: string
           owner_id: string
           revoked?: boolean
@@ -148,14 +156,26 @@ export type Database = {
           created_at?: string
           file_access?: string
           id?: string
+          kind?: string
           last_seen_at?: string | null
           meta_model_daily_cap?: number
+          model_id?: string | null
+          model_provider?: string | null
+          model_secret_id?: string | null
           name?: string
           owner_id?: string
           revoked?: boolean
           user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "agents_model_secret_id_fkey"
+            columns: ["model_secret_id"]
+            isOneToOne: false
+            referencedRelation: "secrets"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       app_owner: {
         Row: {

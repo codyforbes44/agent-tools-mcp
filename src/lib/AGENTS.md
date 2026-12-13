@@ -1,1 +1,2 @@
 - xAI console chat (`xai-model.server.ts`, `runConsoleXai`): owner console and `/me/tools` (shared daily count), gated by `agents.allow_xai_model`, capped/logged like Meta; `XAI_API_KEY` server-only and protected. Why: owner-chosen provider, same guardrails.
+- Assigned agent model (`agent-model-rules.ts`, `agent-model.server.ts`, `runConsoleAgentModel`): `agents.model_*` + `kind='hosted'`; key decrypted server-side only when a `secret_grants` row exists and the name is not protected. Why: model use follows secret access.

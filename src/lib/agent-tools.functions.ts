@@ -6,7 +6,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { remoteToolRefusal } from "./agent-dashboard-rules";
 import { metaRefusal } from "./meta-model-rules";
 
-import { loadOwnAgent, runConsoleXai } from "./agent-console.server";
+import { loadOwnAgent, runConsoleAgentModel, runConsoleXai } from "./agent-console.server";
 
 type Sb = SupabaseClient<Database>;
 
@@ -100,4 +100,16 @@ export const askMyXai = createServerFn({ method: "POST" })
     const agent = await loadOwnAgent(context.supabase, context.userId);
     if (!agent || agent.revoked) throw new Error("Only an active agent account can run tools here.");
     return runConsoleXai(context.supabase, agent, data.history);
+  });
+
+/** Chat with the agent's assigned model from its own dashboard; same checks and daily count as the owner console. */
+export const askMyAgentModel = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({ history: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(100_000) })).min(1).max(200) }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const agent = await loadOwnAgent(context.supabase, context.userId);
+    if (!agent || agent.revoked) throw new Error("Only an active agent account can run tools here.");
+    return runConsoleAgentModel(context.supabase, agent, data.history);
   });

@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { isProtectedSecret } from "@/lib/secret-rules";
 import { cn } from "@/lib/utils";
 import { ConfirmButton } from "@/components/hub/blocks";
+import { ModelSection } from "@/components/hub/AgentModel";
 
 export const ACCESS_LABEL = { none: "No file access", read: "Read files", write: "Read & write files" } as const;
 
@@ -23,7 +24,7 @@ export function useAgentActions() {
   const qc = useQueryClient();
   const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ["agents"] }), qc.invalidateQueries({ queryKey: ["secrets"] })]);
   const update = useMutation({
-    mutationFn: async ({ id, patch }: { id: string; patch: { name?: string; file_access?: "none" | "read" | "write"; revoked?: boolean; allow_meta_model?: boolean; allow_xai_model?: boolean; meta_model_daily_cap?: number } }) => {
+    mutationFn: async ({ id, patch }: { id: string; patch: { name?: string; file_access?: "none" | "read" | "write"; revoked?: boolean; allow_meta_model?: boolean; allow_xai_model?: boolean; meta_model_daily_cap?: number; model_provider?: string | null; model_id?: string | null; model_secret_id?: string | null } }) => {
       const { error } = await supabase.from("agents").update(patch).eq("id", id);
       if (error) throw error;
     },
@@ -108,7 +109,7 @@ export function AgentCard({
 }: {
   agent: AgentRow;
   secrets: { id: string; name: string }[];
-  onUpdate: (patch: { name?: string; file_access?: "none" | "read" | "write"; revoked?: boolean; allow_meta_model?: boolean; allow_xai_model?: boolean; meta_model_daily_cap?: number }) => void;
+  onUpdate: (patch: { name?: string; file_access?: "none" | "read" | "write"; revoked?: boolean; allow_meta_model?: boolean; allow_xai_model?: boolean; meta_model_daily_cap?: number; model_provider?: string | null; model_id?: string | null; model_secret_id?: string | null }) => void;
   onGrant: (secretId: string, on: boolean) => void;
   remoteServers: RemoteServerRow[];
   onRemoteGrant: (serverId: string, allowed: string[] | null | false) => void;
@@ -150,7 +151,7 @@ export function AgentCard({
               <Pencil className="size-3 shrink-0 text-muted-foreground opacity-60 group-hover:opacity-100" />
             </button>
           )}
-          <p className="truncate font-mono text-[11px] text-muted-foreground">client {agent.client_id}</p>
+          <p className="truncate font-mono text-[11px] text-muted-foreground">{agent.kind === "hosted" ? "Hub-hosted · no outside connection" : `client ${agent.client_id}`}</p>
         </div>
         <span className={cn("rounded-full border px-2 py-0.5 font-mono text-[10px]", agent.revoked ? "border-destructive/40 text-destructive" : "border-success/40 text-success")}>
           {agent.revoked ? "REVOKED" : "ACTIVE"}
@@ -202,6 +203,8 @@ export function AgentCard({
             </ul>
           )}
         </div>
+
+        <ModelSection agent={agent} secrets={secrets} onSave={onUpdate} />
 
         <div className="space-y-3 rounded-md border p-3">
           <label className="flex min-h-10 items-center justify-between gap-3 text-xs">

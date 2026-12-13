@@ -37,8 +37,9 @@ export function xaiText(body: { choices?: Choice[] }) {
   return typeof c === "string" ? c : "";
 }
 
-/** Which console action is selected first: Meta, then xAI, then the first granted tool. */
-export function defaultConsoleMode(agent: { allow_meta_model: boolean; allow_xai_model: boolean } | undefined, firstTool: string | null) {
+/** Which console action is selected first: the assigned model, Meta, then xAI, then the first granted tool. */
+export function defaultConsoleMode(agent: { allow_meta_model: boolean; allow_xai_model: boolean; model_provider?: string | null } | undefined, firstTool: string | null) {
+  if (agent?.model_provider) return "model";
   if (agent?.allow_meta_model) return "meta";
   if (agent?.allow_xai_model) return "xai";
   return firstTool ? `tool:${firstTool}` : "meta";

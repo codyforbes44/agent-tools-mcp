@@ -7,6 +7,8 @@ import { pageHead } from "@/lib/head";
 import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 import { PageHeader, EmptyState } from "@/components/hub/AppShell";
 import { ACCESS_LABEL } from "@/components/hub/AgentEditor";
+import { NewAgentButton } from "@/components/hub/AgentModel";
+import { agentModelLabel } from "@/lib/agent-model-rules";
 import { Timestamp } from "@/components/hub/Timestamp";
 import { Button } from "@/components/ui/button";
 import { AgentAvatar } from "@/components/hub/AgentAvatar";
@@ -45,7 +47,7 @@ function AgentsPage() {
         eyebrow="Identity"
         title="Agents"
         description="Each agent has its own identity. Open one to set what it can touch, or cut it off instantly."
-        actions={<Button asChild size="sm" variant="outline" className="min-h-10"><Link to="/connect"><Plug /> Connect an agent</Link></Button>}
+        actions={<><NewAgentButton /><Button asChild size="sm" variant="outline" className="min-h-10"><Link to="/connect"><Plug /> Connect an agent</Link></Button></>}
       />
       {agents.length === 0 ? (
         <EmptyState icon={Bot} title="No agents connected" body="When an AI client connects to your MCP server and you approve it, it shows up here with its own permissions." action={<Button asChild size="sm"><Link to="/connect"><Plug /> See how to connect</Link></Button>} />
@@ -71,6 +73,8 @@ function AgentsPage() {
                     <span className="inline-flex items-center gap-1"><KeyRound className="size-3" />{a.secret_grants.length}</span>
                     <span className="inline-flex items-center gap-1"><Network className="size-3" />{serverCount(a.id)}</span>
                     {a.allow_meta_model && <span className="inline-flex items-center gap-1"><Sparkles className="size-3" />Meta</span>}
+                    {a.kind === "hosted" && <span>Hub-hosted</span>}
+                    {agentModelLabel(a) && <span className="font-mono">{agentModelLabel(a)}</span>}
                     <span>{a.last_seen_at ? <>Connected · last seen <Timestamp iso={a.last_seen_at} /></> : "Last seen: never"}</span>
                   </p>
                 </div>

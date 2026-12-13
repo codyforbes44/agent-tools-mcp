@@ -6,9 +6,10 @@ import { ArrowLeft, Phone, CheckCircle2, FileText, KeyRound, Loader2, Network, S
 import { supabase } from "@/integrations/supabase/client";
 import { agentsQuery, metaModelUsageQuery, remoteServersQuery, secretsQuery } from "@/lib/hub-queries";
 import { pageHead } from "@/lib/head";
-import { consoleAskMeta, consoleAskXai, consoleRunRemoteTool } from "@/lib/agent-console.functions";
+import { consoleAskAgentModel, consoleAskMeta, consoleAskXai, consoleRunRemoteTool } from "@/lib/agent-console.functions";
 import { textArgName } from "@/lib/console-rules";
 import { defaultConsoleMode } from "@/lib/xai-model-rules";
+import { agentModelLabel } from "@/lib/agent-model-rules";
 import { AgentAvatar } from "@/components/hub/AgentAvatar";
 import { useAgentCall } from "@/components/console/useAgentCall";
 import { CopyCallLink } from "@/components/console/CopyCallLink";
@@ -58,8 +59,8 @@ export const Route = createFileRoute("/_authenticated/agents_/$agentId_/console"
   component: AgentConsole,
 });
 
-type Msg = { id: string; role: "owner" | "agent"; label: string; text: string; ok: boolean; external?: string; xai?: boolean };
-type Mode = "meta" | "xai" | `tool:${string}/${string}`;
+type Msg = { id: string; role: "owner" | "agent"; label: string; text: string; ok: boolean; external?: string; thread?: "xai" | "model" };
+type Mode = "meta" | "xai" | "model" | `tool:${string}/${string}`;
 
 function AgentConsole() {
   const { agentId } = Route.useParams();
@@ -73,6 +74,7 @@ function AgentConsole() {
   const ask = useServerFn(consoleAskMeta);
   const run = useServerFn(consoleRunRemoteTool);
   const askXai = useServerFn(consoleAskXai);
+  const askModel = useServerFn(consoleAskAgentModel);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -95,6 +97,7 @@ function AgentConsole() {
   const send = useMutation({
     mutationFn: async (input: { mode: Mode; text: string; history: { role: "user" | "assistant"; content: string }[] }) => {
       if (input.mode === "xai") return askXai({ data: { agentId, history: input.history } });
+      if (input.mode === "model") return askModel({ data: { agentId, history: input.history } });
       if (input.mode === "meta") return ask({ data: { agentId, prompt: input.text } });
       const [server = "", tool = ""] = input.mode.slice(5).split("/");
       let args: Record<string, unknown> = {};
@@ -112,7 +115,7 @@ function AgentConsole() {
       return run({ data: { agentId, server, tool, args } });
     },
     onSuccess: (r, input) =>
-      setMsgs((m) => [...m, { id: crypto.randomUUID(), role: "agent", label: input.mode === "meta" ? "Meta model" : input.mode === "xai" ? "xAI" : input.mode.slice(5), text: r.text, ok: r.ok, ...(input.mode === "xai" && r.ok ? { xai: true } : {}), ...("external" in r && r.external ? { external: r.external } : {}) }]),
+      setMsgs((m) => [...m, { id: crypto.randomUUID(), role: "agent", label: modeLabel(input.mode), text: r.text, ok: r.ok, ...((input.mode === "xai" || input.mode === "model") && r.ok ? { thread: input.mode } : {}), ...("external" in r && r.external ? { external: r.external } : {}) }]),
     onError: (e) => setMsgs((m) => [...m, { id: crypto.randomUUID(), role: "agent", label: "Error", text: e instanceof Error ? e.message : "Failed", ok: false }]),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: ["activity"] });
@@ -125,19 +128,23 @@ function AgentConsole() {
   }, [msgs.length, send.isPending]);
 
   if (!agent) return null;
+  const modelName = agentModelLabel(agent);
+  function modeLabel(m: Mode) {
+    return m === "meta" ? "Meta model" : m === "xai" ? "xAI" : m === "model" ? (agent ? agentModelLabel(agent) ?? "Model" : "Model") : m.slice(5);
+  }
   const toolOptions = granted.flatMap((g) => g.tools.map((t) => ({ value: `tool:${g.server}/${t.name}` as Mode, label: `${g.server} · ${t.name}` })));
-  const noActions = !agent.allow_meta_model && !agent.allow_xai_model && toolOptions.length === 0;
-  const isChat = mode === "meta" || mode === "xai";
+  const noActions = !agent.allow_meta_model && !agent.allow_xai_model && !modelName && toolOptions.length === 0;
+  const isChat = mode === "meta" || mode === "xai" || mode === "model";
 
   function submit() {
     setError(null);
     if (isChat && !text.trim()) return setError("Write a message first.");
-    const label = mode === "meta" ? "Meta model" : mode === "xai" ? "xAI" : mode.slice(5);
+    const label = modeLabel(mode);
     const history = [
-      ...msgs.filter((m) => m.xai).map((m) => ({ role: m.role === "owner" ? ("user" as const) : ("assistant" as const), content: m.text })),
+      ...msgs.filter((m) => m.thread === mode).map((m) => ({ role: m.role === "owner" ? ("user" as const) : ("assistant" as const), content: m.text })),
       { role: "user" as const, content: text },
     ];
-    setMsgs((m) => [...m, { id: crypto.randomUUID(), role: "owner", label, text: text || "(no arguments)", ok: true, ...(mode === "xai" ? { xai: true } : {}) }]);
+    setMsgs((m) => [...m, { id: crypto.randomUUID(), role: "owner", label, text: text || "(no arguments)", ok: true, ...(mode === "xai" || mode === "model" ? { thread: mode } : {}) }]);
     send.mutate({ mode, text, history });
     setText("");
   }
@@ -169,7 +176,7 @@ function AgentConsole() {
           <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
             {msgs.length === 0 && (
               <p className="py-10 text-center text-sm text-muted-foreground">
-                {noActions ? "This agent has no chat access and no granted remote tools yet. Turn on xAI chat or the Meta model on its permissions page." : "Send a message or run one of the agent's tools below."}
+                {noActions ? "This agent has no chat access and no granted remote tools yet. Assign a model on its permissions page." : "Send a message or run one of the agent's tools below."}
               </p>
             )}
             {msgs.map((m) => (
@@ -188,6 +195,7 @@ function AgentConsole() {
               <Select value={mode} onValueChange={(v) => setMode(v as Mode)} disabled={noActions || agent.revoked}>
                 <SelectTrigger id="console-mode" className="h-10"><SelectValue placeholder="Choose an action" /></SelectTrigger>
                 <SelectContent>
+                  {modelName && <SelectItem value="model">Talk · {modelName}</SelectItem>}
                   {agent.allow_meta_model && <SelectItem value="meta">Talk · Meta model</SelectItem>}
                   {agent.allow_xai_model && <SelectItem value="xai">Talk · xAI</SelectItem>}
                   {toolOptions.map((o) => <SelectItem key={o.value} value={o.value}>Run · {o.label}</SelectItem>)}
@@ -203,7 +211,7 @@ function AgentConsole() {
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit(); }}
-                placeholder={mode === "meta" ? "Message the Meta model…" : mode === "xai" ? `Message ${agent.name}…` : 'Plain text, or JSON arguments like {"text": "…"}'}
+                placeholder={mode === "meta" ? "Message the Meta model…" : mode === "xai" || mode === "model" ? `Message ${agent.name}…` : 'Plain text, or JSON arguments like {"text": "…"}'}
                 className="text-base sm:text-sm"
                 disabled={noActions || agent.revoked}
               />
@@ -220,6 +228,7 @@ function AgentConsole() {
             <ul className="space-y-2 text-sm">
               <li className="flex items-center gap-2"><FileText className="size-4 text-muted-foreground" /> Files: {agent.file_access}</li>
               <li className="flex items-center gap-2"><Sparkles className="size-4 text-muted-foreground" /> Meta model: {agent.allow_meta_model ? "on" : "off"}</li>
+              <li className="flex items-start gap-2"><Sparkles className="mt-0.5 size-4 text-muted-foreground" /> <span className="min-w-0 break-words">Model: {modelName ?? "none"}</span></li>
               <li className="flex items-center gap-2"><Sparkles className="size-4 text-muted-foreground" /> xAI chat: {agent.allow_xai_model ? "on" : "off"}</li>
               <li className="flex items-start gap-2"><KeyRound className="mt-0.5 size-4 text-muted-foreground" /> <span className="min-w-0 break-words">{grantedSecrets.length ? grantedSecrets.map((s) => s.name).join(", ") : "No secrets"}</span></li>
               {granted.length === 0 && <li className="flex items-center gap-2"><Network className="size-4 text-muted-foreground" /> No remote servers</li>}

@@ -162,6 +162,13 @@
       "when": 1797119350001,
       "tag": "0022_agents_allow_xai_model",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797120421986,
+      "tag": "0023_hosted_agents_and_models",
+      "breakpoints": true
     }
   ]
 }
