@@ -1,21 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Cpu, Download, Loader2, Mic, Play, RefreshCw, Send, Square, Trash2 } from "lucide-react";
-import {
-  OLLAMA_BASE, formatBytes, ollamaErrorHint, originsCommand, parseChatChunk, parseOllamaTags, trimHistory,
-  type LocalChatMessage, type LocalModel,
-} from "@/lib/local-models";
-import {
-  HELPER_FILE, MAX_RECORD_SECONDS, WHISPER_BASE, appendSpoken, formatElapsed, helperCommand, micProblem, parseHealth, parseTranscript,
-  voiceErrorHint,
-} from "@/lib/local-voice";
+import { useCallback, useEffect, useState } from "react";
+import { Cpu, Download, Play, RefreshCw } from "lucide-react";
+import { OLLAMA_BASE, formatBytes, ollamaErrorHint, originsCommand, parseOllamaTags, type LocalModel } from "@/lib/local-models";
+import { CHATTERBOX_CHECK_COMMAND, HELPER_FILE, WHISPER_BASE, helperCommand, parseHelperHealth } from "@/lib/local-voice";
+import { LocalChat } from "@/components/hub/LocalChat";
 import { pageHead } from "@/lib/head";
 import { PageHeader, EmptyState } from "@/components/hub/AppShell";
 import { CopyButton, ListSkeleton, Section } from "@/components/hub/blocks";
 import { Timestamp } from "@/components/hub/Timestamp";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/local-models")({
@@ -24,7 +18,7 @@ export const Route = createFileRoute("/_authenticated/local-models")({
 });
 
 type Status = { state: "checking" } | { state: "ok" } | { state: "down"; hint: string };
-type Voice = { state: "checking" } | { state: "ready"; model: string } | { state: "down" };
+type Voice = { state: "checking" } | { state: "ready"; model: string; tts: boolean } | { state: "down" };
 
 function LocalModelsPage() {
   const [status, setStatus] = useState<Status>({ state: "checking" });
@@ -36,8 +30,8 @@ function LocalModelsPage() {
     setVoice({ state: "checking" });
     try {
       const res = await fetch(`${WHISPER_BASE}/health`, signal ? { signal } : {});
-      const health = res.ok ? parseHealth(await res.json()) : { ok: false, model: "" };
-      setVoice(health.ok ? { state: "ready", model: health.model } : { state: "down" });
+      const health = res.ok ? parseHelperHealth(await res.json()) : { ok: false, model: "", tts: false };
+      setVoice(health.ok ? { state: "ready", model: health.model, tts: health.tts } : { state: "down" });
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
       setVoice({ state: "down" });
@@ -87,7 +81,7 @@ function LocalModelsPage() {
       </p>
       <p className="mb-4 flex items-center gap-2 text-sm text-muted-foreground" role="status">
         <span className={cn("size-2 shrink-0 rounded-full", voice.state === "ready" ? "bg-primary" : "bg-muted-foreground/50")} />
-        {voice.state === "ready" ? `Voice input ready${voice.model ? ` · Whisper ${voice.model}` : ""}` : voice.state === "down" ? "Voice input off · helper not running" : "Looking for the voice helper…"}
+        {voice.state === "ready" ? `Voice input ready${voice.model ? ` · Whisper ${voice.model}` : ""}${voice.tts ? " · Chatterbox voice available" : ""}` : voice.state === "down" ? "Voice input off · helper not running" : "Looking for the voice helper…"}
       </p>
 
       {status.state === "checking" && models.length === 0 && <ListSkeleton rows={3} />}
@@ -128,7 +122,7 @@ function LocalModelsPage() {
           </Section>
 
           {active ? (
-            <Chat key={active} model={active} models={chatModels} onSwitch={setActive} voiceReady={voice.state === "ready"} />
+            <LocalChat key={active} model={active} models={chatModels} onSwitch={setActive} voiceReady={voice.state === "ready"} ttsAvailable={voice.state === "ready" && voice.tts} />
           ) : (
             <EmptyState icon={Play} title="Pick a model to chat" body="Press Run next to a model. The first reply can take a moment while the model loads." />
           )}
@@ -136,6 +130,7 @@ function LocalModelsPage() {
       )}
 
       {voice.state === "down" && status.state === "ok" && <VoiceSetup />}
+      {voice.state === "ready" && !voice.tts && status.state === "ok" && <ChatterboxSetup />}
     </>
   );
 }
@@ -201,217 +196,27 @@ function Setup({ hint }: { hint: string }) {
   );
 }
 
-type Rec = { state: "idle" } | { state: "recording"; seconds: number } | { state: "transcribing" };
-
-function Chat({ model, models, onSwitch, voiceReady }: { model: string; models: LocalModel[]; onSwitch: (name: string) => void; voiceReady: boolean }) {
-  const [messages, setMessages] = useState<LocalChatMessage[]>([]);
-  const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const ctlRef = useRef<AbortController | null>(null);
-  const endRef = useRef<HTMLDivElement | null>(null);
-  const [rec, setRec] = useState<Rec>({ state: "idle" });
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const tickRef = useRef<number | null>(null);
-  const voiceCtlRef = useRef<AbortController | null>(null);
-
-  const stopTimer = () => {
-    if (tickRef.current !== null) { window.clearInterval(tickRef.current); tickRef.current = null; }
-  };
-
-  useEffect(() => {
-    return () => {
-      ctlRef.current?.abort();
-      voiceCtlRef.current?.abort();
-      stopTimer();
-      const r = recorderRef.current;
-      if (r) {
-        r.onstop = null;
-        if (r.state !== "inactive") r.stop();
-        r.stream.getTracks().forEach((t) => { t.stop(); });
-      }
-    };
-  }, []);
-
-  const transcribe = async (blob: Blob) => {
-    setRec({ state: "transcribing" });
-    const ctl = new AbortController();
-    voiceCtlRef.current = ctl;
-    try {
-      const res = await fetch(`${WHISPER_BASE}/transcribe`, {
-        method: "POST", signal: ctl.signal,
-        headers: { "Content-Type": blob.type || "application/octet-stream" },
-        body: blob,
-      });
-      if (res.status === 413) { setError(voiceErrorHint("too-large")); return; }
-      const result = parseTranscript(await res.json().catch(() => null));
-      if (result.error) { setError(result.error); return; }
-      if (!result.text) { setError(voiceErrorHint("nothing-heard")); return; }
-      setDraft((cur) => appendSpoken(cur, result.text));
-    } catch (e) {
-      if (!(e instanceof DOMException && e.name === "AbortError")) setError(voiceErrorHint("helper-down"));
-    } finally {
-      if (voiceCtlRef.current === ctl) voiceCtlRef.current = null;
-      setRec({ state: "idle" });
-    }
-  };
-
-  const stopRecording = () => {
-    const r = recorderRef.current;
-    if (r && r.state !== "inactive") r.stop();
-  };
-
-  const startRecording = async () => {
-    if (rec.state !== "idle") return;
-    setError(null);
-    if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) { setError(voiceErrorHint("unsupported")); return; }
-    let stream: MediaStream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch (e) {
-      setError(voiceErrorHint(micProblem(e instanceof DOMException ? e.name : "")));
-      return;
-    }
-    const type = "audio/webm;codecs=opus";
-    const recorder = MediaRecorder.isTypeSupported(type) ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream);
-    const chunks: Blob[] = [];
-    recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
-    recorder.onstop = () => {
-      stopTimer();
-      stream.getTracks().forEach((t) => { t.stop(); });
-      recorderRef.current = null;
-      const blob = new Blob(chunks, { type: recorder.mimeType });
-      if (blob.size === 0) { setRec({ state: "idle" }); setError(voiceErrorHint("nothing-heard")); return; }
-      void transcribe(blob);
-    };
-    recorderRef.current = recorder;
-    recorder.start();
-    const started = Date.now();
-    setRec({ state: "recording", seconds: 0 });
-    tickRef.current = window.setInterval(() => {
-      const seconds = (Date.now() - started) / 1000;
-      if (seconds >= MAX_RECORD_SECONDS) { stopRecording(); return; }
-      setRec({ state: "recording", seconds });
-    }, 250);
-  };
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "nearest" });
-  }, [messages]);
-
-  const send = async () => {
-    const text = draft.trim();
-    if (!text || busy) return;
-    const history = [...messages, { role: "user" as const, content: text }];
-    setMessages([...history, { role: "assistant", content: "" }]);
-    setDraft("");
-    setError(null);
-    setBusy(true);
-    const ctl = new AbortController();
-    ctlRef.current = ctl;
-    const append = (piece: string) => {
-      setMessages((cur) => {
-        const last = cur[cur.length - 1];
-        if (!last || last.role !== "assistant") return cur;
-        return [...cur.slice(0, -1), { role: "assistant", content: last.content + piece }];
-      });
-    };
-    try {
-      const res = await fetch(`${OLLAMA_BASE}/api/chat`, {
-        method: "POST", signal: ctl.signal,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model, stream: true, messages: trimHistory(history) }),
-      });
-      if (!res.ok || !res.body) { setError(ollamaErrorHint(res.status)); return; }
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      const handle = (line: string) => {
-        const chunk = parseChatChunk(line);
-        if (chunk.error) setError(`Ollama: ${chunk.error}`);
-        if (chunk.content) append(chunk.content);
-      };
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
-        lines.forEach(handle);
-      }
-      handle(buffer);
-    } catch (e) {
-      if (!(e instanceof DOMException && e.name === "AbortError")) setError(ollamaErrorHint(null));
-    } finally {
-      if (ctlRef.current === ctl) ctlRef.current = null;
-      setBusy(false);
-      setMessages((cur) => (cur[cur.length - 1]?.role === "assistant" && !cur[cur.length - 1]?.content ? cur.slice(0, -1) : cur));
-    }
-  };
-
+function ChatterboxSetup() {
   return (
-    <Section
-      title={<span className="font-mono">{model}</span>}
-      actions={
-        <>
-          {models.length > 1 && (
-            <select
-              aria-label="Switch model" value={model} disabled={busy} onChange={(e) => onSwitch(e.target.value)}
-              className="h-9 max-w-40 rounded-md border border-input bg-background px-2 text-sm"
-            >
-              {models.map((m) => <option key={m.name} value={m.name}>{m.name}</option>)}
-            </select>
-          )}
-          <Button size="sm" variant="ghost" disabled={busy || messages.length === 0} onClick={() => { setMessages([]); setError(null); }}>
-            <Trash2 /> Clear
-          </Button>
-        </>
-      }
-    >
-      <div className="max-h-[55dvh] min-h-48 space-y-3 overflow-y-auto pr-1" aria-live="polite" aria-label={`Chat with ${model}`}>
-        {messages.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">Say something to {model}. This chat stays on this computer and disappears when you leave the page.</p>}
-        {messages.map((m, i) => (
-          <div key={i} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
-            <p className={cn("max-w-[85%] whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-sm", m.role === "user" ? "bg-primary text-primary-foreground" : "border bg-muted")}>
-              {m.content || <span className="text-muted-foreground">Thinking…</span>}
-            </p>
+    <details className="mt-6 rounded-lg border bg-card p-4 text-sm sm:p-5">
+      <summary className="cursor-pointer select-none font-semibold">Optional: Chatterbox voice for spoken replies</summary>
+      <p className="mt-3 text-muted-foreground">
+        Replies can already be read aloud with the built-in voice. Chatterbox sounds more natural but must be installed in the same Python environment the helper runs in, and it is slow without a graphics card.
+      </p>
+      <ol className="mt-4 list-decimal space-y-3 pl-5">
+        <li>
+          Check whether it is installed:
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+            <code className="block overflow-x-auto rounded-md border bg-muted px-3 py-2 font-mono text-xs">{CHATTERBOX_CHECK_COMMAND}</code>
+            <CopyButton text={CHATTERBOX_CHECK_COMMAND} label="Copy command" />
           </div>
-        ))}
-        <div ref={endRef} />
-      </div>
-      {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
-      <form className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-        <Textarea
-          aria-label={`Message to ${model}`} placeholder="Type a message…" rows={2} value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }}
-        />
-        <div className="flex items-end gap-2">
-          {voiceReady && (
-            rec.state === "recording" ? (
-              <Button type="button" variant="destructive" className="min-h-11" aria-label="Stop recording" onClick={stopRecording}>
-                <Square /> <span className="font-mono tabular-nums">{formatElapsed(rec.seconds)}</span>
-              </Button>
-            ) : (
-              <Button
-                type="button" variant="outline" size="icon" className="size-11" disabled={rec.state === "transcribing"}
-                aria-label={rec.state === "transcribing" ? "Transcribing" : "Speak a message"} onClick={() => void startRecording()}
-              >
-                {rec.state === "transcribing" ? <Loader2 className="animate-spin" /> : <Mic />}
-              </Button>
-            )
-          )}
-          {busy ? (
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => ctlRef.current?.abort()}><Square /> Stop</Button>
-          ) : (
-            <Button type="submit" className="min-h-11" disabled={!draft.trim()}><Send /> Send</Button>
-          )}
-        </div>
-      </form>
-      {rec.state !== "idle" && (
-        <p role="status" className="mt-2 text-xs text-muted-foreground">
-          {rec.state === "recording" ? "Listening… press the red button when you're done." : "Transcribing on this computer…"}
-        </p>
-      )}
-    </Section>
+        </li>
+        <li>An error means it isn't installed there. Chatterbox usually needs its own Python 3.11 environment with <code className="font-mono text-xs">chatterbox-tts</code> and <code className="font-mono text-xs">faster-whisper</code> installed; start the helper from that environment instead.</li>
+        <li>Download the newest helper file, restart it, and press Refresh. "Chatterbox" then appears in the voice list under Read replies aloud.</li>
+      </ol>
+      <Button asChild variant="outline" size="sm" className="mt-4 min-h-11 sm:min-h-9">
+        <a href={`/${HELPER_FILE}`} download={HELPER_FILE}><Download /> Download helper</a>
+      </Button>
+    </details>
   );
 }

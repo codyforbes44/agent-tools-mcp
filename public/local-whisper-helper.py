@@ -12,16 +12,23 @@ Options:
     --model small          Whisper model name or folder (default: small)
     --port 8765            Port on this computer (default: 8765)
     --origin https://...   Extra site allowed to use the helper (can be repeated)
+    --no-tts               Never offer the Chatterbox voice
+
+Spoken replies with Chatterbox are offered only when the "chatterbox-tts" package is installed in the
+same Python environment; without it the helper only transcribes.
 """
 
 import argparse
+import importlib.util
 import io
 import json
 import time
+import wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Lock
 
 MAX_BYTES = 25 * 1024 * 1024
+MAX_SPEAK_CHARS = 600
 DEFAULT_ORIGINS = ["https://tah.3bi.io"]
 
 
@@ -31,6 +38,7 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--origin", action="append", default=[])
     parser.add_argument("--compute-type", default="int8")
+    parser.add_argument("--no-tts", action="store_true")
     args = parser.parse_args()
 
     origins = set(DEFAULT_ORIGINS + args.origin)
@@ -58,6 +66,38 @@ def main():
             return np.zeros(0, dtype=np.float32)
         return np.concatenate(chunks).astype(np.float32) / 32768.0
     lock = Lock()  # one transcription at a time
+
+    def has_module(name):
+        try:
+            return importlib.util.find_spec(name) is not None
+        except (ImportError, ValueError):
+            return False
+
+    tts_available = not args.no_tts and has_module("chatterbox") and has_module("torch")
+    tts = {"model": None}
+    tts_lock = Lock()
+
+    def speak(text):
+        """Text -> WAV bytes with Chatterbox. Loaded on first use so starting the helper stays quick."""
+        with tts_lock:
+            if tts["model"] is None:
+                import torch
+                from chatterbox.tts import ChatterboxTTS
+
+                device = "cuda" if torch.cuda.is_available() else "cpu"
+                print(f"Loading Chatterbox voice on {device} (first use only)...", flush=True)
+                tts["model"] = ChatterboxTTS.from_pretrained(device=device)
+                print("Chatterbox voice ready.", flush=True)
+            voice = tts["model"]
+            samples = voice.generate(text).detach().cpu().numpy().reshape(-1)
+            pcm = (np.clip(samples, -1.0, 1.0) * 32767.0).astype("<i2")
+            out = io.BytesIO()
+            with wave.open(out, "wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(int(voice.sr))
+                w.writeframes(pcm.tobytes())
+            return out.getvalue()
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "LocalWhisperHelper/1"
@@ -90,6 +130,18 @@ def main():
             self.end_headers()
             self.wfile.write(data)
 
+        def _send_bytes(self, status, content_type, data):
+            self.send_response(status)
+            origin = self.headers.get("Origin")
+            if origin in origins:
+                self.send_header("Access-Control-Allow-Origin", origin)
+                self.send_header("Vary", "Origin")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
         def do_OPTIONS(self):
             self._send(204 if self._allowed() else 403)
 
@@ -97,18 +149,43 @@ def main():
             if not self._allowed():
                 return self._send(403, {"error": "This site is not allowed to use the helper."})
             if self.path.split("?")[0] == "/health":
-                return self._send(200, {"ok": True, "model": args.model})
+                return self._send(200, {"ok": True, "model": args.model, "tts": tts_available})
             self._send(404, {"error": "Not found."})
 
         def do_POST(self):
             if not self._allowed() or self.headers.get("Origin") is None and self.headers.get("Sec-Fetch-Site"):
                 return self._send(403, {"error": "This site is not allowed to use the helper."})
-            if self.path.split("?")[0] != "/transcribe":
+            path = self.path.split("?")[0]
+            if path not in ("/transcribe", "/speak"):
                 return self._send(404, {"error": "Not found."})
             try:
                 length = int(self.headers.get("Content-Length", "0"))
             except ValueError:
                 length = 0
+            if path == "/speak":
+                if not tts_available:
+                    return self._send(404, {"error": "The Chatterbox voice is not installed for this helper."})
+                if length <= 0 or length > 16 * 1024:
+                    return self._send(400, {"error": "Nothing to speak."})
+                try:
+                    text = json.loads(self.rfile.read(length).decode("utf-8")).get("text", "")
+                except (ValueError, AttributeError):
+                    text = ""
+                if not isinstance(text, str) or not text.strip() or len(text) > MAX_SPEAK_CHARS:
+                    return self._send(400, {"error": "Nothing to speak, or the text is too long."})
+                try:
+                    data = speak(text.strip())
+                except Exception as e:
+                    print(f"Could not speak a sentence: {type(e).__name__}", flush=True)
+                    try:
+                        import perth
+
+                        if perth.PerthImplicitWatermarker is None:
+                            print('Chatterbox is missing a requirement. Run: pip install "setuptools<81" and restart the helper.', flush=True)
+                    except Exception:
+                        pass
+                    return self._send(500, {"error": "Chatterbox could not speak that."})
+                return self._send_bytes(200, "audio/wav", data)
             if length <= 0:
                 return self._send(400, {"error": "No recording received."})
             if length > MAX_BYTES:
@@ -127,6 +204,7 @@ def main():
 
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     print(f"Ready. Listening on http://127.0.0.1:{args.port} for: {', '.join(sorted(origins))}", flush=True)
+    print(f"Chatterbox voice: {'available' if tts_available else 'not installed (the page uses the built-in voice)'}", flush=True)
     print("Leave this window open while you use voice input. Press Ctrl+C to stop.", flush=True)
     try:
         server.serve_forever()
