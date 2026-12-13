@@ -33,7 +33,7 @@ function MyActivity() {
             key={v}
             aria-pressed={show === v}
             onClick={() => navigate({ search: v === "all" ? {} : { show: v }, replace: true })}
-            className={cn("min-h-9 rounded px-3 text-sm", show === v ? "bg-secondary text-foreground" : "text-muted-foreground")}
+            className={cn("min-h-11 rounded px-3 text-sm", show === v ? "bg-secondary text-foreground" : "text-muted-foreground")}
           >
             {v === "all" ? "Everything" : "Failed only"}
           </button>

@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -36,7 +37,7 @@ function ApiKeysPage() {
   const [newKey, setNewKey] = useState<string | null>(null);
   const [endpoint, setEndpoint] = useState("/api/public/hub");
   useEffect(() => {
-    setEndpoint(`${window.location.origin}/api/public/hub`);
+    setEndpoint(`${SITE_URL}/api/public/hub`);
   }, []);
 
   const revoke = useMutation({

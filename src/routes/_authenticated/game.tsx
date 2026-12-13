@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -42,7 +43,7 @@ function GamePage() {
   const qc = useQueryClient();
   const refresh = () => qc.invalidateQueries({ queryKey: ["game"] });
   const [fresh, setFresh] = useState<string | null>(null);
-  const origin = typeof window === "undefined" ? "https://tah.3bi.io" : window.location.origin;
+  const origin = SITE_URL;
   const a = gameAddresses(origin, fresh ?? "GAME_CODE");
 
   const newCode = useMutation({

@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/brand";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -45,7 +46,8 @@ function CompanionsPage() {
   const allWaiting = pendingQueue(messages, ids);
   const queue = pendingQueue(messages, ids, only);
   const filtered = only && ids.includes(only) ? nameOf.get(only) : undefined;
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  // Shown addresses always use the live site; a preview address can't be reached from outside.
+  const origin = SITE_URL;
   const refresh = () => qc.invalidateQueries({ queryKey: ["remote-instructions"] });
 
   const approve = useMutation({

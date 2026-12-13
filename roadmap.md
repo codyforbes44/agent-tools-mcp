@@ -1,3 +1,9 @@
+# Page review, phone first
+- [x] Wording matched to how the Hub behaves (plans, voice minutes, invitations, live addresses)
+- [x] Phone menu on the homepage, grouped "More" sheet, 44px touch sizes, friendlier times, clearer agent, console, files, plan, connect and services pages
+- [x] Checked at phone, tablet and desktop size as the owner, a new account and a temporary agent (removed)
+- [ ] Agent approval page (`/.lovable/oauth/consent`) not opened — needs a real assistant connecting
+
 # Customer Hubs and plans
 - [x] Accounts, invitation codes from the waitlist, per-customer separation (database test passed, rolled back)
 - [x] Plan limits enforced: agents, connected services, keys for scripts, activity history, voice minutes

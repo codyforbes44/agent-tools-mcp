@@ -72,7 +72,7 @@ function WelcomePage() {
             {busy && <Loader2 className="animate-spin" />}
             Open my Hub
           </Button>
-          <button type="button" className="w-full text-sm text-muted-foreground hover:text-foreground" onClick={() => void supabase.auth.signOut().then(() => navigate({ to: "/" }))}>
+          <button type="button" className="min-h-11 w-full rounded-md text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" onClick={() => void supabase.auth.signOut().then(() => navigate({ to: "/" }))}>
             Sign out
           </button>
         </form>

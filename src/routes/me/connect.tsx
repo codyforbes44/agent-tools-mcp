@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { SITE_URL } from "@/lib/brand";
 import { PageHeader } from "@/components/hub/AppShell";
 import { CopyButton, Section } from "@/components/hub/blocks";
 
@@ -10,11 +10,8 @@ export const Route = createFileRoute("/me/connect")({
 
 function MyConnect() {
   const { email } = Route.useRouteContext();
-  const [origin, setOrigin] = useState("https://tah.3bi.io");
-  useEffect(() => {
-    setOrigin(window.location.origin);
-  }, []);
-  const url = `${origin}/mcp`;
+  // Always the live address: a preview address can't be reached by an outside assistant.
+  const url = `${SITE_URL}/mcp`;
   return (
     <>
       <PageHeader eyebrow="Agent" title="Connect your assistant" description="Use the hub from your AI client with exactly the access shown on this dashboard." />
