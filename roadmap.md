@@ -1,3 +1,8 @@
+# Conversations accessibility
+- [x] Separate each conversation day's expand control from Save to Files using the existing accessible Collapsible.
+- [x] Verify five simulated days on desktop/phone, keyboard operation, independent Save, search, and no nested interactive controls; 148 tests pass and fresh typecheck is build OK.
+- [ ] Verify populated Conversations with the owner's real session — requester session is denied owner access; simulated checks made no saved-data changes.
+
 # Roadmap — mobile-first refactor
 - [x] Per-agent file ownership, account/storage isolation, and careful folder-name backfill (Snow 1; June 0; Wren 0; unassigned 0)
 - [x] Scope MCP, forwarding, voice, dashboard files and owner directory/sharing controls

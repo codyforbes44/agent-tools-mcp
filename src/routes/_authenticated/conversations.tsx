@@ -16,6 +16,7 @@ import { PageHeader, EmptyState } from "@/components/hub/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { EXTERNAL_CONTENT_NOTE, remoteContentFileDefaults } from "@/lib/remote-content";
 
 export const Route = createFileRoute("/_authenticated/conversations")({
@@ -122,13 +123,19 @@ function ConversationsPage() {
       ) : (
         <div className="space-y-3">
           {ordered.slice(0, dayLimit).map(([day, rows], i) => (
-            <details key={day} open={i < 2 || !!q} className="group rounded-lg border bg-card">
-              <summary className="grid min-h-12 cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 group-open:border-b">
-                <h2 className="truncate text-sm font-medium">{day} <span className="font-normal text-muted-foreground">· {rows.length} line{rows.length === 1 ? "" : "s"}</span></h2>
-                <Button size="sm" variant="outline" className="min-h-9" onClick={(e) => { e.preventDefault(); save.mutate({ day, rows }); }} disabled={save.isPending}>
+            <Collapsible key={`${day}-${!!q}`} defaultOpen={i < 2 || !!q} className="group rounded-lg border bg-card">
+              <div className="grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 group-data-[state=open]:border-b">
+                <h2 className="min-w-0 text-sm font-medium">
+                  <CollapsibleTrigger className="min-h-11 w-full cursor-pointer rounded-md text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Conversation for ${day}, ${rows.length} line${rows.length === 1 ? "" : "s"}`}>
+                    <span className="block truncate">{day}</span>
+                    <span className="font-normal text-muted-foreground">{rows.length} line{rows.length === 1 ? "" : "s"}</span>
+                  </CollapsibleTrigger>
+                </h2>
+                <Button size="sm" variant="outline" className="min-h-11" aria-label={`Save conversation for ${day} to Files`} onClick={() => save.mutate({ day, rows })} disabled={save.isPending}>
                   <FileDown /> <span className="hidden sm:inline">Save to Files</span><span className="sm:hidden">Save</span>
                 </Button>
-              </summary>
+              </div>
+              <CollapsibleContent>
               <ol className="divide-y">
                 {rows.map((r) => {
                   const companion = r.remote_servers?.name;
@@ -147,7 +154,8 @@ function ConversationsPage() {
                   );
                 })}
               </ol>
-            </details>
+              </CollapsibleContent>
+            </Collapsible>
           ))}
           <LoadMore shown={Math.min(dayLimit, ordered.length)} total={ordered.length} onMore={() => setDayLimit((l) => l + 7)} />
         </div>
