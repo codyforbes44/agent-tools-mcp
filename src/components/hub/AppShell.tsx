@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Activity, Bot, Cpu, FileStack, KeyRound, KeySquare, LayoutDashboard, Gamepad2, HeartHandshake, MessagesSquare, Network, Plug, Zap } from "lucide-react";
+import { Activity, Bot, Cpu, Users, FileStack, KeyRound, KeySquare, LayoutDashboard, Gamepad2, HeartHandshake, MessagesSquare, Network, Plug, Zap } from "lucide-react";
 import { HubShell } from "./HubShell";
 
 const NAV = [
@@ -15,13 +15,14 @@ const NAV = [
   { to: "/game", label: "Island game", icon: Gamepad2 },
   { to: "/activity", label: "Activity", icon: Activity },
   { to: "/api-keys", label: "API keys", icon: KeySquare },
+  { to: "/waitlist", label: "Waitlist", icon: Users },
   { to: "/connect", label: "Connect", icon: Plug },
 ] as const;
 const PRIMARY = ["/dashboard", "/files", "/agents", "/activity"] as const;
 
 export function AppShell({ email, offline = false, children }: { email: string; offline?: boolean; children: ReactNode }) {
   return (
-    <HubShell offline={offline} email={email} role="owner" title="Agent Resource Hub" nav={NAV} primary={PRIMARY}>
+    <HubShell offline={offline} email={email} role="owner" title="Wardcove" nav={NAV} primary={PRIMARY}>
       {children}
     </HubShell>
   );

@@ -21,6 +21,7 @@
     "@google/genai": "^3.8.0",
     "@hookform/resolvers": "^5.2.2",
     "@lovable.dev/ai-gateway": "^0.1.15",
+    "@lovable.dev/email-js": "^0.19.0",
     "@lovable.dev/mcp-js": "^3.6.0",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",

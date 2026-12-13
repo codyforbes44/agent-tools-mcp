@@ -85,21 +85,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "Agent Resource Hub" },
-      { name: "description", content: "Control center for the files, secrets and identities your AI agents use over MCP." },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Agent Resource Hub" },
-      { property: "og:description", content: "Control center for the files, secrets and identities your AI agents use over MCP." },
+      { title: "Wardcove" },
+      { name: "description", content: "A private home for your AI agents: you choose what each one can reach and see everything it does." },
+      { property: "og:title", content: "Wardcove" },
+      { property: "og:site_name", content: "Wardcove" },
+      { property: "og:description", content: "A private home for your AI agents: you choose what each one can reach and see everything it does." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {

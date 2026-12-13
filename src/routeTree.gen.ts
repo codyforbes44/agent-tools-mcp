@@ -27,6 +27,7 @@ import { Route as AuthenticatedGameRouteImport } from './routes/_authenticated/g
 import { Route as AuthenticatedLocalModelsRouteImport } from './routes/_authenticated/local-models'
 import { Route as AuthenticatedRemoteServersRouteImport } from './routes/_authenticated/remote-servers'
 import { Route as AuthenticatedSecretsRouteImport } from './routes/_authenticated/secrets'
+import { Route as AuthenticatedWaitlistRouteImport } from './routes/_authenticated/waitlist'
 import { Route as AuthenticatedZapierRouteImport } from './routes/_authenticated/zapier'
 import { Route as CallAgentIdRouteImport } from './routes/call.$agentId'
 import { Route as GamePanelRouteImport } from './routes/game.panel'
@@ -138,6 +139,11 @@ const AuthenticatedRemoteServersRoute =
 const AuthenticatedSecretsRoute = AuthenticatedSecretsRouteImport.update({
   id: '/secrets',
   path: '/secrets',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedWaitlistRoute = AuthenticatedWaitlistRouteImport.update({
+  id: '/waitlist',
+  path: '/waitlist',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedZapierRoute = AuthenticatedZapierRouteImport.update({
@@ -258,6 +264,7 @@ export interface FileRoutesByFullPath {
   '/local-models': typeof AuthenticatedLocalModelsRoute
   '/remote-servers': typeof AuthenticatedRemoteServersRoute
   '/secrets': typeof AuthenticatedSecretsRoute
+  '/waitlist': typeof AuthenticatedWaitlistRoute
   '/zapier': typeof AuthenticatedZapierRoute
   '/call/$agentId': typeof CallAgentIdRoute
   '/game/panel': typeof GamePanelRoute
@@ -295,6 +302,7 @@ export interface FileRoutesByTo {
   '/local-models': typeof AuthenticatedLocalModelsRoute
   '/remote-servers': typeof AuthenticatedRemoteServersRoute
   '/secrets': typeof AuthenticatedSecretsRoute
+  '/waitlist': typeof AuthenticatedWaitlistRoute
   '/zapier': typeof AuthenticatedZapierRoute
   '/call/$agentId': typeof CallAgentIdRoute
   '/game/panel': typeof GamePanelRoute
@@ -335,6 +343,7 @@ export interface FileRoutesById {
   '/_authenticated/local-models': typeof AuthenticatedLocalModelsRoute
   '/_authenticated/remote-servers': typeof AuthenticatedRemoteServersRoute
   '/_authenticated/secrets': typeof AuthenticatedSecretsRoute
+  '/_authenticated/waitlist': typeof AuthenticatedWaitlistRoute
   '/_authenticated/zapier': typeof AuthenticatedZapierRoute
   '/call/$agentId': typeof CallAgentIdRoute
   '/game/panel': typeof GamePanelRoute
@@ -375,6 +384,7 @@ export interface FileRouteTypes {
     | '/local-models'
     | '/remote-servers'
     | '/secrets'
+    | '/waitlist'
     | '/zapier'
     | '/call/$agentId'
     | '/game/panel'
@@ -412,6 +422,7 @@ export interface FileRouteTypes {
     | '/local-models'
     | '/remote-servers'
     | '/secrets'
+    | '/waitlist'
     | '/zapier'
     | '/call/$agentId'
     | '/game/panel'
@@ -451,6 +462,7 @@ export interface FileRouteTypes {
     | '/_authenticated/local-models'
     | '/_authenticated/remote-servers'
     | '/_authenticated/secrets'
+    | '/_authenticated/waitlist'
     | '/_authenticated/zapier'
     | '/call/$agentId'
     | '/game/panel'
@@ -619,6 +631,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSecretsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/waitlist': {
+      id: '/_authenticated/waitlist'
+      path: '/waitlist'
+      fullPath: '/waitlist'
+      preLoaderRoute: typeof AuthenticatedWaitlistRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/zapier': {
       id: '/_authenticated/zapier'
       path: '/zapier'
@@ -768,6 +787,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedLocalModelsRoute: typeof AuthenticatedLocalModelsRoute
   AuthenticatedRemoteServersRoute: typeof AuthenticatedRemoteServersRoute
   AuthenticatedSecretsRoute: typeof AuthenticatedSecretsRoute
+  AuthenticatedWaitlistRoute: typeof AuthenticatedWaitlistRoute
   AuthenticatedZapierRoute: typeof AuthenticatedZapierRoute
   AuthenticatedAgentsAgentIdRoute: typeof AuthenticatedAgentsAgentIdRoute
   AuthenticatedAgentsAgentIdConsoleRoute: typeof AuthenticatedAgentsAgentIdConsoleRoute
@@ -786,6 +806,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedLocalModelsRoute: AuthenticatedLocalModelsRoute,
   AuthenticatedRemoteServersRoute: AuthenticatedRemoteServersRoute,
   AuthenticatedSecretsRoute: AuthenticatedSecretsRoute,
+  AuthenticatedWaitlistRoute: AuthenticatedWaitlistRoute,
   AuthenticatedZapierRoute: AuthenticatedZapierRoute,
   AuthenticatedAgentsAgentIdRoute: AuthenticatedAgentsAgentIdRoute,
   AuthenticatedAgentsAgentIdConsoleRoute:

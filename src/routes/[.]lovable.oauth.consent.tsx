@@ -1,6 +1,7 @@
 import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/react-router";
 import { useState } from "react";
-import { Bot, Hexagon, Loader2, ShieldCheck } from "lucide-react";
+import { Bot, Loader2, ShieldCheck } from "lucide-react";
+import { WardcoveMark } from "@/components/marketing/WardcoveMark";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
@@ -10,7 +11,7 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
   validateSearch: (s: Record<string, unknown>) => ({
     authorization_id: typeof s["authorization_id"] === "string" ? s["authorization_id"] : "",
   }),
-  head: () => ({ meta: [{ title: "Approve agent — Agent Resource Hub" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Approve agent — Wardcove" }, { name: "robots", content: "noindex" }] }),
   beforeLoad: async ({ search, location }) => {
     if (!search.authorization_id) throw new Error("This connection link is missing its authorization id.");
     const { data } = await supabase.auth.getSession();
@@ -94,9 +95,9 @@ function Consent() {
       <div className="mb-6 flex items-center justify-center gap-3">
         <div className="flex size-11 items-center justify-center rounded-md border"><Bot className="size-5" /></div>
         <div className="h-px w-8 bg-border" />
-        <div className="flex size-11 items-center justify-center rounded-md bg-primary text-primary-foreground shadow-glow"><Hexagon className="size-5" /></div>
+        <WardcoveMark className="size-11" />
       </div>
-      <h1 className="text-center text-lg font-semibold">Connect {clientName} to Agent Resource Hub</h1>
+      <h1 className="text-center text-lg font-semibold">Connect {clientName} to Wardcove</h1>
       <p className="mt-2 text-center text-sm text-muted-foreground">This lets {clientName} use this hub as you.</p>
 
       <dl className="mt-6 space-y-3 rounded-md border bg-background p-4 text-sm">

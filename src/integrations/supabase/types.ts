@@ -866,6 +866,40 @@ export type Database = {
         }
         Relationships: []
       }
+      waitlist_signups: {
+        Row: {
+          audience: string
+          created_at: string
+          email: string
+          id: string
+          name: string | null
+          note: string | null
+          plan_interest: string
+          suspected_bot: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          audience?: string
+          created_at?: string
+          email: string
+          id?: string
+          name?: string | null
+          note?: string | null
+          plan_interest?: string
+          suspected_bot?: boolean
+        }
+        Update: {
+          audience?: string
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string | null
+          note?: string | null
+          plan_interest?: string
+          suspected_bot?: boolean
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

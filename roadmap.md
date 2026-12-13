@@ -1,3 +1,9 @@
+# Wardcove launch
+- [x] Public homepage, planned pricing and waitlist (saved in the Hub, owner emailed, Waitlist page with download)
+- [x] Rename visible Hub wording and mark to Wardcove; agent-facing identifiers unchanged
+- [ ] Owner Waitlist page check with the real owner session — sandbox account is not the hub owner
+- [ ] Trademark search on "Wardcove", confirm the three prices, buy wardcove.ai — owner's decisions
+
 # Conversations accessibility
 - [x] Separate each conversation day's expand control from Save to Files using the existing accessible Collapsible.
 - [x] Verify five simulated days on desktop/phone, keyboard operation, independent Save, search, and no nested interactive controls; 148 tests pass and fresh typecheck is build OK.

@@ -1,7 +1,8 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { Hexagon, LogOut, Menu, Search, WifiOff, type LucideIcon } from "lucide-react";
+import { LogOut, Menu, Search, WifiOff, type LucideIcon } from "lucide-react";
+import { WardcoveMark } from "@/components/marketing/WardcoveMark";
 import { useOnline } from "@/hooks/use-online";
 import { supabase } from "@/integrations/supabase/client";
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -63,9 +64,7 @@ export function HubShell({
 
   const Brand = ({ compact }: { compact?: boolean }) => (
     <div className="flex min-w-0 items-center gap-2.5">
-      <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground shadow-glow">
-        <Hexagon className="size-4" />
-      </div>
+      <WardcoveMark className="size-8" />
       {!compact && (
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{title}</p>

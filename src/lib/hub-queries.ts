@@ -195,3 +195,15 @@ async function fetchHubApiKeys() {
 }
 export type HubApiKeyRow = Awaited<ReturnType<typeof fetchHubApiKeys>>[number];
 export const hubApiKeysQuery = queryOptions({ queryKey: ["hub-api-keys"], queryFn: fetchHubApiKeys });
+
+async function fetchWaitlist() {
+  const { data, error } = await supabase
+    .from("waitlist_signups")
+    .select("id, email, name, audience, plan_interest, note, suspected_bot, created_at")
+    .order("created_at", { ascending: false })
+    .limit(2000);
+  if (error) throw error;
+  return data;
+}
+export type WaitlistSignupRow = Awaited<ReturnType<typeof fetchWaitlist>>[number];
+export const waitlistQuery = queryOptions({ queryKey: ["waitlist"], queryFn: fetchWaitlist });

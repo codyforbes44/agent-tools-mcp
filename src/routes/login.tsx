@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Hexagon, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { WardcoveMark } from "@/components/marketing/WardcoveMark";
 import { supabase } from "@/integrations/supabase/client";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
 import { Button } from "@/components/ui/button";
@@ -15,9 +16,9 @@ export const Route = createFileRoute("/login")({
   },
   head: () => ({
     meta: [
-      { title: "Sign in — Agent Resource Hub" },
+      { title: "Sign in — Wardcove" },
       { name: "description", content: "Sign in to manage the resources your AI agents can reach." },
-      { property: "og:title", content: "Sign in — Agent Resource Hub" },
+      { property: "og:title", content: "Sign in — Wardcove" },
       { property: "og:description", content: "Sign in to manage the resources your AI agents can reach." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -80,12 +81,10 @@ function LoginPage() {
     <main className="bg-grid flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-md bg-primary text-primary-foreground shadow-glow">
-            <Hexagon className="size-5" />
-          </div>
+          <WardcoveMark className="size-10" />
           <div>
-            <h1 className="text-lg font-semibold leading-tight">Agent Resource Hub</h1>
-            <p className="font-mono text-xs text-muted-foreground">MCP control plane</p>
+            <h1 className="text-lg font-semibold leading-tight">Wardcove</h1>
+            <p className="font-mono text-xs text-muted-foreground">A private home for your agents</p>
           </div>
         </div>
 
