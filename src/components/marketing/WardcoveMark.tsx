@@ -1,13 +1,15 @@
 import { cn } from "@/lib/utils";
 
-/** The Wardcove mark: a sheltered cove with a keyhole. public/favicon.svg mirrors it. */
+/** Shield outline with a harbor mouth at the top and one dot sheltered inside. public/favicon.svg mirrors it. */
+export const WARDCOVE_SHIELD_PATH =
+  "M12 5.5H8.5a3 3 0 0 0-3 3V15c0 3.4 1.5 5.8 4.1 8L16 28l6.4-5c2.6-2.2 4.1-4.6 4.1-8V8.5a3 3 0 0 0-3-3H20";
+
 export function WardcoveMark({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground shadow-glow", className)}>
-      <svg viewBox="0 0 32 32" className="size-[62%]" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" aria-hidden="true">
-        <path d="M9.5 8.5a10.5 10.5 0 1 0 13 0" />
-        <circle cx="16" cy="14.5" r="2.6" fill="currentColor" stroke="none" />
-        <path d="M16 16.5v5" />
+    <span className={cn("inline-flex size-9 shrink-0 items-center justify-center text-primary", className)}>
+      <svg viewBox="0 0 32 32" className="size-full" fill="none" stroke="currentColor" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={WARDCOVE_SHIELD_PATH} />
+        <circle cx="16" cy="14" r="2.7" fill="currentColor" stroke="none" />
       </svg>
     </span>
   );
