@@ -9,6 +9,7 @@ import {
 } from "./agent-console.server";
 import { callDurationSeconds, parseVoiceToolCall, voiceCallRefusal, voiceToolOutput, type VoiceCaller } from "./voice-rules";
 import { geminiClient, GEMINI_LIVE_MODEL } from "./gemini.server";
+import { voicePlanRefusal, voiceSecondsLeft } from "./plan-rules";
 import { geminiVoiceTools, parseGeminiAudio } from "./gemini-voice";
 
 export type LiveConfig = { key: string; liveModel: string; openingInstructions?: string };
@@ -152,6 +153,31 @@ async function authenticateCall(token: unknown, agentId: unknown): Promise<CallC
   return { sb, agent, caller };
 }
 
+/** Plan check for the Hub that pays for this call, then the row that meters it. Only server code writes voice_sessions. */
+async function openVoiceMeter(agentId: string): Promise<{ sessionId: string; secondsLeft: number | null }> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: agent } = await supabaseAdmin.from("agents").select("owner_id").eq("id", agentId).maybeSingle();
+  if (!agent) throw new VoicePlanError("This agent no longer exists.");
+  const [{ data: limits }, { data: used }] = await Promise.all([
+    supabaseAdmin.rpc("account_limits", { _owner: agent.owner_id }),
+    supabaseAdmin.rpc("voice_seconds_used", { _owner: agent.owner_id }),
+  ]);
+  const limit = limits?.[0];
+  if (!limit) throw new VoicePlanError("This account has no Hub.");
+  const planRefusal = voicePlanRefusal(limit.voice_minutes, used ?? 0);
+  if (planRefusal) throw new VoicePlanError(planRefusal);
+  const { data: row, error } = await supabaseAdmin.from("voice_sessions").insert({ owner_id: agent.owner_id, agent_id: agentId }).select("id").single();
+  if (error || !row) throw new Error("Could not start metering");
+  return { sessionId: row.id, secondsLeft: voiceSecondsLeft(limit.voice_minutes, used ?? 0) };
+}
+
+async function closeVoiceMeter(sessionId: string, seconds: number): Promise<void> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  await supabaseAdmin.from("voice_sessions").update({ seconds }).eq("id", sessionId).is("seconds", null);
+}
+
+class VoicePlanError extends Error {}
+
 /** Browser audio is PCM, not SDP: Google's Live API uses a bidirectional WebSocket. */
 export function bindLiveConnection(browser: LiveSocket, config: LiveConfig, execution: LiveExecutionContext): void {
   let session: Session | undefined;
@@ -159,6 +185,8 @@ export function bindLiveConnection(browser: LiveSocket, config: LiveConfig, exec
   let starting = false;
   let closed = false;
   let startedAt = 0;
+  let meterId: string | undefined;
+  let minutesTimer: ReturnType<typeof setTimeout> | undefined;
   let lastHeartbeat = Date.now();
   const abort = new AbortController();
   const cancelled = new Set<string>();
@@ -178,9 +206,11 @@ export function bindLiveConnection(browser: LiveSocket, config: LiveConfig, exec
     closed = true;
     clearTimeout(startup);
     clearInterval(heartbeat);
+    if (minutesTimer) clearTimeout(minutesTimer);
     abort.abort();
     session?.close();
     const seconds = startedAt ? callDurationSeconds(startedAt, Date.now()) : 0;
+    if (meterId) execution.waitUntil(closeVoiceMeter(meterId, seconds).catch(() => {}));
     if (call && startedAt) execution.waitUntil(logConsole(call.sb, call.agent, "call ended", null, true, `${seconds} s`).catch(() => {}));
     emit({ type: "session.closed", usage: { seconds }, finalized: false });
     try { browser.close(1000, "Call ended"); } catch { /* Already closed. */ }
@@ -231,6 +261,10 @@ export function bindLiveConnection(browser: LiveSocket, config: LiveConfig, exec
     // Mandatory authorization precedes the first paid Google connection.
     call = await authenticateCall(token, agentId);
     if (closed) return;
+    // The plan's monthly voice minutes are checked before the first paid connection, and the call is metered from here.
+    const meter = await openVoiceMeter(call.agent.id);
+    meterId = meter.sessionId;
+    if (closed) { await closeVoiceMeter(meter.sessionId, 0).catch(() => {}); return; }
     const accepted = await geminiClient(config.key).live.connect({
       model: config.liveModel,
       config: {
@@ -250,6 +284,7 @@ export function bindLiveConnection(browser: LiveSocket, config: LiveConfig, exec
     session = accepted;
     startedAt = lastHeartbeat = Date.now();
     clearTimeout(startup);
+    if (meter.secondsLeft !== null) minutesTimer = setTimeout(() => fail("This month's voice minutes are used up."), meter.secondsLeft * 1000);
     execution.waitUntil(logConsole(call.sb, call.agent, "call started", null, true, "Gemini live voice call").catch(() => {}));
     emit({ type: "app.connected", provider: "gemini" });
     accepted.sendClientContent({ turns: [{ role: "user", parts: [{ text: config.openingInstructions ?? openingInstructions(call.agent.name, call.caller) }] }], turnComplete: true });
@@ -267,7 +302,7 @@ export function bindLiveConnection(browser: LiveSocket, config: LiveConfig, exec
       }
       if (event.type === "app.start" && !starting) {
         starting = true;
-        execution.waitUntil(start(event.token, event.agentId).catch(() => fail("Voice startup failed. Check sign-in, agent access, and Gemini configuration.")));
+        execution.waitUntil(start(event.token, event.agentId).catch((e) => fail(e instanceof VoicePlanError ? e.message : "Voice startup failed. Check sign-in, agent access, and Gemini configuration.")));
         return;
       }
       if (event.type === "app.audio" && session) {

@@ -7,8 +7,8 @@ export const AUDIENCES = [
 
 export const PLANS = [
   { value: "free", name: "Free", price: "$0", per: "", blurb: "Try it with a couple of agents.", features: ["2 agents", "Files and secret vault", "Per-agent permissions", "7 days of activity history"] },
-  { value: "personal", name: "Personal", price: "$15", per: "/month", blurb: "For the agents and companions you rely on.", features: ["10 agents", "Companion inbox with approval", "Voice and chat console", "Models on your own PC", "90 days of activity history"] },
-  { value: "pro", name: "Pro", price: "$49", per: "/month", blurb: "For people building with many agents.", features: ["Unlimited agents", "Keys for scripts", "Connected outside services", "1 year of activity history"] },
+  { value: "personal", name: "Personal", price: "$15", per: "/month", blurb: "For the agents and companions you rely on.", features: ["10 agents", "3 connected companions or services", "60 voice minutes a month", "Models on your own PC", "90 days of activity history"] },
+  { value: "pro", name: "Pro", price: "$49", per: "/month", blurb: "For people building with many agents.", features: ["Unlimited agents", "Unlimited connected services", "300 voice minutes a month", "Keys for scripts", "1 year of activity history"] },
 ] as const;
 
 export type PlanValue = (typeof PLANS)[number]["value"] | "undecided";

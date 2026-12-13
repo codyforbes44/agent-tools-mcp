@@ -93,17 +93,17 @@ function LoginPage() {
             <div className="space-y-2">
               <h2 className="font-semibold">Check your email</h2>
               <p className="text-sm text-muted-foreground">
-                We sent a confirmation link to {email}. Open it to finish creating your owner account.
+                We sent a confirmation link to {email}. Open it to finish creating your account.
               </p>
             </div>
           ) : (
             <form onSubmit={submit} className="space-y-4">
               <div>
-                <h2 className="font-semibold">{mode === "signin" ? "Sign in" : "Create the owner account"}</h2>
+                <h2 className="font-semibold">{mode === "signin" ? "Sign in" : "Create your account"}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {mode === "signin"
-                    ? "Welcome back, operator."
-                    : "The first account becomes the hub owner. Only the owner can manage resources."}
+                    ? "Welcome back."
+                    : "After you sign up, your invitation code opens your own private Hub."}
                 </p>
               </div>
               <div className="space-y-1.5">
@@ -117,16 +117,16 @@ function LoginPage() {
               {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
               <Button type="submit" className="h-11 w-full" disabled={busy}>
                 {busy && <Loader2 className="animate-spin" />}
-                {mode === "signin" ? "Sign in" : "Create owner account"}
+                {mode === "signin" ? "Sign in" : "Create account"}
               </Button>
-              {ownerExists === false && mode === "signin" && (
+              {ownerExists !== null && mode === "signin" && (
                 <button type="button" className="w-full text-sm text-muted-foreground hover:text-foreground" onClick={() => setMode("signup")}>
-                  No owner yet — create the account
+                  Have an invitation? Create an account
                 </button>
               )}
               {mode === "signup" && (
                 <button type="button" className="w-full text-sm text-muted-foreground hover:text-foreground" onClick={() => setMode("signin")}>
-                  Already have the account? Sign in
+                  Already have an account? Sign in
                 </button>
               )}
             </form>

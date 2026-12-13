@@ -591,6 +591,31 @@ export type Database = {
         }
         Relationships: []
       }
+      hub_accounts: {
+        Row: {
+          created_at: string
+          is_admin: boolean
+          plan: string
+          plan_changed_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          is_admin?: boolean
+          plan?: string
+          plan_changed_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          is_admin?: boolean
+          plan?: string
+          plan_changed_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       hub_api_keys: {
         Row: {
           agent_id: string | null
@@ -866,12 +891,50 @@ export type Database = {
         }
         Relationships: []
       }
+      voice_sessions: {
+        Row: {
+          agent_id: string | null
+          id: string
+          owner_id: string
+          seconds: number | null
+          started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          agent_id?: string | null
+          id?: string
+          owner_id: string
+          seconds?: number | null
+          started_at?: string
+        }
+        Update: {
+          agent_id?: string | null
+          id?: string
+          owner_id?: string
+          seconds?: number | null
+          started_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "voice_sessions_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       waitlist_signups: {
         Row: {
           audience: string
+          claimed_at: string | null
+          claimed_by: string | null
           created_at: string
           email: string
           id: string
+          invite_code_hash: string | null
+          invited_at: string | null
+          invited_plan: string | null
           name: string | null
           note: string | null
           plan_interest: string
@@ -880,9 +943,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           audience?: string
+          claimed_at?: string | null
+          claimed_by?: string | null
           created_at?: string
           email: string
           id?: string
+          invite_code_hash?: string | null
+          invited_at?: string | null
+          invited_plan?: string | null
           name?: string | null
           note?: string | null
           plan_interest?: string
@@ -890,9 +958,14 @@ export type Database = {
         }
         Update: {
           audience?: string
+          claimed_at?: string | null
+          claimed_by?: string | null
           created_at?: string
           email?: string
           id?: string
+          invite_code_hash?: string | null
+          invited_at?: string | null
+          invited_plan?: string | null
           name?: string | null
           note?: string | null
           plan_interest?: string
@@ -905,8 +978,41 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      account_limits: {
+        Args: { _owner: string }
+        Returns: {
+          api_keys: boolean
+          history_days: number
+          is_admin: boolean
+          max_agents: number
+          max_servers: number
+          plan: string
+          voice_minutes: number
+        }[]
+      }
+      admin_invite_signup: {
+        Args: { _code_hash: string; _plan: string; _signup: string }
+        Returns: undefined
+      }
+      admin_list_accounts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active_agents: number
+          created_at: string
+          email: string
+          is_admin: boolean
+          plan: string
+          user_id: string
+        }[]
+      }
+      admin_set_plan: {
+        Args: { _plan: string; _user: string }
+        Returns: undefined
+      }
       agent_owner_id: { Args: Record<PropertyKey, never>; Returns: string }
+      create_my_hub: { Args: { _code: string }; Returns: string }
       custom_access_token_hook: { Args: { event: Json }; Returns: Json }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       my_agent_id: { Args: Record<PropertyKey, never>; Returns: string }
       my_agent_server_ids: {
@@ -923,9 +1029,37 @@ export type Database = {
         }[]
       }
       my_file_access: { Args: Record<PropertyKey, never>; Returns: string }
+      my_history_start: { Args: Record<PropertyKey, never>; Returns: string }
+      my_hub_is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      my_plan_usage: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active_agents: number
+          api_keys: boolean
+          history_days: number
+          is_admin: boolean
+          max_agents: number
+          max_servers: number
+          plan: string
+          servers: number
+          voice_minutes: number
+          voice_seconds_used: number
+        }[]
+      }
       my_secret_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       owner_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
+      plan_limits: {
+        Args: { _plan: string }
+        Returns: {
+          api_keys: boolean
+          history_days: number
+          max_agents: number
+          max_servers: number
+          voice_minutes: number
+        }[]
+      }
       touch_my_agent: { Args: Record<PropertyKey, never>; Returns: undefined }
+      voice_seconds_used: { Args: { _owner: string }; Returns: number }
     }
     Enums: {
       [_ in never]: never

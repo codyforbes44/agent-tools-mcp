@@ -176,6 +176,20 @@
       "when": 1797128551598,
       "tag": "0024_waitlist_signups",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797129300241,
+      "tag": "0025_customer_hubs_and_plans",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797129581767,
+      "tag": "0026_revoke_plan_trigger_execute",
+      "breakpoints": true
     }
   ]
 }

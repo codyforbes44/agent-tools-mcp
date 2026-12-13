@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { expiryFromDays, HUB_KEY_PREFIX, keyDisplayPrefix } from "./hub-api-rules";
 import { randomToken, sha256Hex } from "./remote-rules";
+import { planLimitMessage } from "./plan-rules";
 
 /** Create a full-access key; the plain key is returned once and only its hash is stored. */
 export const createHubApiKey = createServerFn({ method: "POST" })
@@ -15,7 +16,7 @@ export const createHubApiKey = createServerFn({ method: "POST" })
     const { error } = await context.supabase.from("hub_api_keys").insert({
       owner_id: context.userId, name: data.name, prefix: keyDisplayPrefix(key), key_hash: await sha256Hex(key), expires_at: expiryFromDays(data.days),
     });
-    if (error) throw new Error("Could not create the key.");
+    if (error) throw new Error(planLimitMessage(error) ?? "Could not create the key.");
     await context.supabase.from("activity_log").insert({ owner_id: context.userId, agent_name: "owner", tool: "api key created", resource: data.name, ok: true });
     return { key };
   });

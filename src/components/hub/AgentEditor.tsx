@@ -1,4 +1,6 @@
 import { Link } from "@tanstack/react-router";
+import { planLimitMessage } from "@/lib/plan-rules";
+import { planUsageQuery } from "@/lib/hub-queries";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -26,7 +28,7 @@ export function useAgentActions() {
   const update = useMutation({
     mutationFn: async ({ id, patch }: { id: string; patch: { name?: string; file_access?: "none" | "read" | "write"; revoked?: boolean; allow_meta_model?: boolean; allow_xai_model?: boolean; meta_model_daily_cap?: number; model_provider?: string | null; model_id?: string | null; model_secret_id?: string | null } }) => {
       const { error } = await supabase.from("agents").update(patch).eq("id", id);
-      if (error) throw error;
+      if (error) throw new Error(planLimitMessage(error) ?? error.message);
     },
     onSuccess: refresh,
     onError: (e: Error) => toast.error(e.message),
@@ -121,6 +123,8 @@ export function AgentCard({
   const [name, setName] = useState(agent.name);
   const [capDraft, setCapDraft] = useState(String(agent.meta_model_daily_cap));
   const usage = useQuery(metaModelUsageQuery(agent.id));
+  // The Meta and xAI chats run on the operator's own keys; the database refuses them for anyone else.
+  const operatorModels = useQuery(planUsageQuery).data?.is_admin === true;
   useEffect(() => {
     setCapDraft(String(agent.meta_model_daily_cap));
   }, [agent.meta_model_daily_cap]);
@@ -206,7 +210,7 @@ export function AgentCard({
 
         <ModelSection agent={agent} secrets={secrets} onSave={onUpdate} />
 
-        <div className="space-y-3 rounded-md border p-3">
+        <div className={operatorModels ? "space-y-3 rounded-md border p-3" : "hidden"}>
           <label className="flex min-h-10 items-center justify-between gap-3 text-xs">
             <span className="text-muted-foreground">May use Meta model</span>
             <Switch checked={agent.allow_meta_model} onCheckedChange={(v) => onUpdate({ allow_meta_model: v })} aria-label={`Let ${agent.name} use the Meta model`} />

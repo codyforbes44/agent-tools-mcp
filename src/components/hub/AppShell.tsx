@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Activity, Bot, Cpu, Users, FileStack, KeyRound, KeySquare, LayoutDashboard, Gamepad2, HeartHandshake, MessagesSquare, Network, Plug, Zap } from "lucide-react";
+import { Activity, Bot, Cpu, Users, Gauge, FileStack, KeyRound, KeySquare, LayoutDashboard, Gamepad2, HeartHandshake, MessagesSquare, Network, Plug, Zap } from "lucide-react";
 import { HubShell } from "./HubShell";
 
 const NAV = [
@@ -12,17 +12,20 @@ const NAV = [
   { to: "/companions", label: "Companions", icon: HeartHandshake },
   { to: "/conversations", label: "Conversations", icon: MessagesSquare },
   { to: "/zapier", label: "Zapier", icon: Zap },
-  { to: "/game", label: "Island game", icon: Gamepad2 },
+  { to: "/game", label: "Island game", icon: Gamepad2, admin: true },
   { to: "/activity", label: "Activity", icon: Activity },
   { to: "/api-keys", label: "API keys", icon: KeySquare },
-  { to: "/waitlist", label: "Waitlist", icon: Users },
+  { to: "/plan", label: "Plan", icon: Gauge },
+  { to: "/waitlist", label: "Waitlist", icon: Users, admin: true },
   { to: "/connect", label: "Connect", icon: Plug },
-] as const;
+] as const satisfies readonly { to: string; label: string; icon: typeof Bot; admin?: boolean }[];
 const PRIMARY = ["/dashboard", "/files", "/agents", "/activity"] as const;
 
-export function AppShell({ email, offline = false, children }: { email: string; offline?: boolean; children: ReactNode }) {
+export function AppShell({ email, offline = false, admin = false, children }: { email: string; offline?: boolean; admin?: boolean; children: ReactNode }) {
+  // Operator-only pages are hidden from customers; their data is also refused by the database.
+  const nav = NAV.filter((n) => admin || !("admin" in n && n.admin));
   return (
-    <HubShell offline={offline} email={email} role="owner" title="Wardcove" nav={NAV} primary={PRIMARY}>
+    <HubShell offline={offline} email={email} role={admin ? "admin" : "owner"} title="Wardcove" nav={nav} primary={PRIMARY}>
       {children}
     </HubShell>
   );

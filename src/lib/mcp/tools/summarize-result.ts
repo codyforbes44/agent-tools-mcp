@@ -23,6 +23,12 @@ export default defineTool({
       await log(s, "summarize_result", source, false, refusal);
       throw new ToolError(refusal);
     }
+    // Summaries run on the operator's own AI key, so they stay with the operator's Hub.
+    const { data: operatorHub } = await s.supabase.rpc("my_hub_is_admin");
+    if (!operatorHub) {
+      await log(s, "summarize_result", source, false, "Not available on this plan");
+      throw new ToolError("AI summaries are not available on this plan.");
+    }
     const { summarizeResult, summaryMarkdown } = await import("../../summarize.server");
     let summary;
     try {

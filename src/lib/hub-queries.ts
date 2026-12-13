@@ -199,7 +199,7 @@ export const hubApiKeysQuery = queryOptions({ queryKey: ["hub-api-keys"], queryF
 async function fetchWaitlist() {
   const { data, error } = await supabase
     .from("waitlist_signups")
-    .select("id, email, name, audience, plan_interest, note, suspected_bot, created_at")
+    .select("id, email, name, audience, plan_interest, note, suspected_bot, created_at, invited_at, invited_plan, claimed_at")
     .order("created_at", { ascending: false })
     .limit(2000);
   if (error) throw error;
@@ -207,3 +207,19 @@ async function fetchWaitlist() {
 }
 export type WaitlistSignupRow = Awaited<ReturnType<typeof fetchWaitlist>>[number];
 export const waitlistQuery = queryOptions({ queryKey: ["waitlist"], queryFn: fetchWaitlist });
+
+async function fetchPlanUsage() {
+  const { data, error } = await supabase.rpc("my_plan_usage");
+  if (error) throw error;
+  return data[0] ?? null;
+}
+export type PlanUsage = NonNullable<Awaited<ReturnType<typeof fetchPlanUsage>>>;
+export const planUsageQuery = queryOptions({ queryKey: ["plan-usage"], queryFn: fetchPlanUsage, staleTime: 30_000 });
+
+async function fetchAccounts() {
+  const { data, error } = await supabase.rpc("admin_list_accounts");
+  if (error) throw error;
+  return data;
+}
+export type AccountRow = Awaited<ReturnType<typeof fetchAccounts>>[number];
+export const accountsQuery = queryOptions({ queryKey: ["accounts"], queryFn: fetchAccounts });

@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authenticated")({
       // the page frame, and only Local models (which talks to this PC alone) is shown.
       const access = offlineAccess(false, storedSessionUserId(window.localStorage), readRememberedOwner());
       if (access.ok && location.pathname !== OFFLINE_PAGE) throw redirect({ to: OFFLINE_PAGE });
-      return { email: access.ok ? access.email : "", isOwner: access.ok, offline: true };
+      return { email: access.ok ? access.email : "", isOwner: access.ok, isAdmin: false, offline: true };
     }
     if (!data.user) throw redirect({ to: "/login", search: { next: location.href } });
     const { data: isOwner } = await supabase.rpc("is_owner");
@@ -26,16 +26,19 @@ export const Route = createFileRoute("/_authenticated")({
       forgetOwner();
       const { data: agent } = await supabase.from("agents").select("id").eq("user_id", data.user.id).maybeSingle();
       if (agent) throw redirect({ to: "/me" });
+      // Signed in without a Hub: an invitation code opens one.
+      throw redirect({ to: "/welcome" });
     } else {
       rememberOwner({ userId: data.user.id, email: data.user.email ?? "", isOwner: true });
     }
-    return { email: data.user.email ?? "", isOwner: !!isOwner, offline: false };
+    const { data: isAdmin } = await supabase.rpc("is_admin");
+    return { email: data.user.email ?? "", isOwner: !!isOwner, isAdmin: !!isAdmin, offline: false };
   },
   component: Layout,
 });
 
 function Layout() {
-  const { email, isOwner, offline } = Route.useRouteContext();
+  const { email, isOwner, isAdmin, offline } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
     if (!offline) return;
@@ -80,7 +83,7 @@ function Layout() {
     );
   }
   return (
-    <AppShell email={email} offline={offline}>
+    <AppShell email={email} offline={offline} admin={isAdmin}>
       <Outlet />
     </AppShell>
   );

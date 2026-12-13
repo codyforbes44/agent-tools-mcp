@@ -1,6 +1,7 @@
 import { ToolError, type ToolContext } from "@lovable.dev/mcp-js";
 import { supabaseForUser } from "./supabase";
 import { newAgentMetaModelDefaults } from "../meta-model-rules";
+import { planLimitMessage } from "../plan-rules";
 
 export type AgentSession = Awaited<ReturnType<typeof resolveAgent>>;
 
@@ -31,7 +32,7 @@ export async function resolveAgent(ctx: ToolContext) {
       .insert({ owner_id: userId, client_id: clientId, name: `Agent ${clientId.slice(0, 8)}`, file_access: "none", last_seen_at: new Date().toISOString(), ...newAgentMetaModelDefaults() })
       .select("id, name, client_id, file_access, revoked, created_at")
       .single();
-    if (error || !created) throw new ToolError("Could not register this agent.");
+    if (error || !created) throw new ToolError(planLimitMessage(error) ?? "Could not register this agent.");
     agent = created;
   } else {
     await supabase.from("agents").update({ last_seen_at: new Date().toISOString() }).eq("id", agent.id);

@@ -1,3 +1,13 @@
+# Customer Hubs and plans
+- [x] Accounts, invitation codes from the waitlist, per-customer separation (database test passed, rolled back)
+- [x] Plan limits enforced: agents, connected services, keys for scripts, activity history, voice minutes
+- [x] Plan page (usage), admin invites and plan changes on the Waitlist page
+- [ ] Signed-in check of Plan, Waitlist invites and a metered voice call — needs the owner's session and a real invited account
+- [ ] Per-customer storage limit for files — not built
+- [ ] Review outbound requests to customer-added services before inviting strangers
+- [ ] Payments (Paddle suggested) — owner said not yet
+- [ ] Confirm voice minutes (60 / 300) and connected-service counts (0 / 3 / unlimited) — assistant's proposal
+
 # Wardcove launch
 - [x] Public homepage, planned pricing and waitlist (saved in the Hub, owner emailed, Waitlist page with download)
 - [x] Rename visible Hub wording and mark to Wardcove; agent-facing identifiers unchanged

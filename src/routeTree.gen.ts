@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MeRouteRouteImport } from './routes/me/route'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedActivityRouteImport } from './routes/_authenticated/activity'
 import { Route as AuthenticatedAgentsRouteImport } from './routes/_authenticated/agents'
@@ -25,6 +26,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedFilesRouteImport } from './routes/_authenticated/files'
 import { Route as AuthenticatedGameRouteImport } from './routes/_authenticated/game'
 import { Route as AuthenticatedLocalModelsRouteImport } from './routes/_authenticated/local-models'
+import { Route as AuthenticatedPlanRouteImport } from './routes/_authenticated/plan'
 import { Route as AuthenticatedRemoteServersRouteImport } from './routes/_authenticated/remote-servers'
 import { Route as AuthenticatedSecretsRouteImport } from './routes/_authenticated/secrets'
 import { Route as AuthenticatedWaitlistRouteImport } from './routes/_authenticated/waitlist'
@@ -70,6 +72,11 @@ const McpRoute = McpRouteImport.update({
 const MeRouteRoute = MeRouteRouteImport.update({
   id: '/me',
   path: '/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
@@ -130,6 +137,11 @@ const AuthenticatedLocalModelsRoute =
     path: '/local-models',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPlanRoute = AuthenticatedPlanRouteImport.update({
+  id: '/plan',
+  path: '/plan',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRemoteServersRoute =
   AuthenticatedRemoteServersRouteImport.update({
     id: '/remote-servers',
@@ -251,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/me': typeof MeRouteRouteWithChildren
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
+  '/welcome': typeof WelcomeRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/activity': typeof AuthenticatedActivityRoute
   '/agents': typeof AuthenticatedAgentsRoute
@@ -262,6 +275,7 @@ export interface FileRoutesByFullPath {
   '/files': typeof AuthenticatedFilesRoute
   '/game': typeof AuthenticatedGameRoute
   '/local-models': typeof AuthenticatedLocalModelsRoute
+  '/plan': typeof AuthenticatedPlanRoute
   '/remote-servers': typeof AuthenticatedRemoteServersRoute
   '/secrets': typeof AuthenticatedSecretsRoute
   '/waitlist': typeof AuthenticatedWaitlistRoute
@@ -289,6 +303,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
+  '/welcome': typeof WelcomeRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/activity': typeof AuthenticatedActivityRoute
   '/agents': typeof AuthenticatedAgentsRoute
@@ -300,6 +315,7 @@ export interface FileRoutesByTo {
   '/files': typeof AuthenticatedFilesRoute
   '/game': typeof AuthenticatedGameRoute
   '/local-models': typeof AuthenticatedLocalModelsRoute
+  '/plan': typeof AuthenticatedPlanRoute
   '/remote-servers': typeof AuthenticatedRemoteServersRoute
   '/secrets': typeof AuthenticatedSecretsRoute
   '/waitlist': typeof AuthenticatedWaitlistRoute
@@ -330,6 +346,7 @@ export interface FileRoutesById {
   '/me': typeof MeRouteRouteWithChildren
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
+  '/welcome': typeof WelcomeRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/activity': typeof AuthenticatedActivityRoute
   '/_authenticated/agents': typeof AuthenticatedAgentsRoute
@@ -341,6 +358,7 @@ export interface FileRoutesById {
   '/_authenticated/files': typeof AuthenticatedFilesRoute
   '/_authenticated/game': typeof AuthenticatedGameRoute
   '/_authenticated/local-models': typeof AuthenticatedLocalModelsRoute
+  '/_authenticated/plan': typeof AuthenticatedPlanRoute
   '/_authenticated/remote-servers': typeof AuthenticatedRemoteServersRoute
   '/_authenticated/secrets': typeof AuthenticatedSecretsRoute
   '/_authenticated/waitlist': typeof AuthenticatedWaitlistRoute
@@ -371,6 +389,7 @@ export interface FileRouteTypes {
     | '/me'
     | '/login'
     | '/mcp'
+    | '/welcome'
     | '/.well-known/oauth-protected-resource'
     | '/activity'
     | '/agents'
@@ -382,6 +401,7 @@ export interface FileRouteTypes {
     | '/files'
     | '/game'
     | '/local-models'
+    | '/plan'
     | '/remote-servers'
     | '/secrets'
     | '/waitlist'
@@ -409,6 +429,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/mcp'
+    | '/welcome'
     | '/.well-known/oauth-protected-resource'
     | '/activity'
     | '/agents'
@@ -420,6 +441,7 @@ export interface FileRouteTypes {
     | '/files'
     | '/game'
     | '/local-models'
+    | '/plan'
     | '/remote-servers'
     | '/secrets'
     | '/waitlist'
@@ -449,6 +471,7 @@ export interface FileRouteTypes {
     | '/me'
     | '/login'
     | '/mcp'
+    | '/welcome'
     | '/.well-known/oauth-protected-resource'
     | '/_authenticated/activity'
     | '/_authenticated/agents'
@@ -460,6 +483,7 @@ export interface FileRouteTypes {
     | '/_authenticated/files'
     | '/_authenticated/game'
     | '/_authenticated/local-models'
+    | '/_authenticated/plan'
     | '/_authenticated/remote-servers'
     | '/_authenticated/secrets'
     | '/_authenticated/waitlist'
@@ -490,6 +514,7 @@ export interface RootRouteChildren {
   MeRouteRoute: typeof MeRouteRouteWithChildren
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
+  WelcomeRoute: typeof WelcomeRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   CallAgentIdRoute: typeof CallAgentIdRoute
   GamePanelRoute: typeof GamePanelRoute
@@ -538,6 +563,13 @@ declare module '@tanstack/react-router' {
       path: '/me'
       fullPath: '/me'
       preLoaderRoute: typeof MeRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.well-known/oauth-protected-resource': {
@@ -615,6 +647,13 @@ declare module '@tanstack/react-router' {
       path: '/local-models'
       fullPath: '/local-models'
       preLoaderRoute: typeof AuthenticatedLocalModelsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/plan': {
+      id: '/_authenticated/plan'
+      path: '/plan'
+      fullPath: '/plan'
+      preLoaderRoute: typeof AuthenticatedPlanRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/remote-servers': {
@@ -785,6 +824,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFilesRoute: typeof AuthenticatedFilesRoute
   AuthenticatedGameRoute: typeof AuthenticatedGameRoute
   AuthenticatedLocalModelsRoute: typeof AuthenticatedLocalModelsRoute
+  AuthenticatedPlanRoute: typeof AuthenticatedPlanRoute
   AuthenticatedRemoteServersRoute: typeof AuthenticatedRemoteServersRoute
   AuthenticatedSecretsRoute: typeof AuthenticatedSecretsRoute
   AuthenticatedWaitlistRoute: typeof AuthenticatedWaitlistRoute
@@ -804,6 +844,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFilesRoute: AuthenticatedFilesRoute,
   AuthenticatedGameRoute: AuthenticatedGameRoute,
   AuthenticatedLocalModelsRoute: AuthenticatedLocalModelsRoute,
+  AuthenticatedPlanRoute: AuthenticatedPlanRoute,
   AuthenticatedRemoteServersRoute: AuthenticatedRemoteServersRoute,
   AuthenticatedSecretsRoute: AuthenticatedSecretsRoute,
   AuthenticatedWaitlistRoute: AuthenticatedWaitlistRoute,
@@ -843,6 +884,7 @@ const rootRouteChildren: RootRouteChildren = {
   MeRouteRoute: MeRouteRouteWithChildren,
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
+  WelcomeRoute: WelcomeRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   CallAgentIdRoute: CallAgentIdRoute,

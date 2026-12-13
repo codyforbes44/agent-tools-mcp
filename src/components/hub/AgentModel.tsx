@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { planLimitMessage } from "@/lib/plan-rules";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -96,7 +97,7 @@ export function NewAgentButton() {
       const row = u.user ? hostedAgentRow(u.user.id, name, crypto.randomUUID()) : null;
       if (!row) throw new Error("Give the agent a name.");
       const { data, error } = await supabase.from("agents").insert(row).select("id").single();
-      if (error) throw error;
+      if (error) throw new Error(planLimitMessage(error) ?? "Couldn't create the agent. Try again.");
       return data.id;
     },
     onSuccess: async (id) => {

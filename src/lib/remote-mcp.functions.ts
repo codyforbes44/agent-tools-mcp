@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { planLimitMessage } from "./plan-rules";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { encryptSecret } from "./crypto.server";
@@ -33,7 +34,7 @@ export const saveRemoteServer = createServerFn({ method: "POST" })
       ? context.supabase.from("remote_servers").update(patch).eq("id", data.id).select("id").single()
       : context.supabase.from("remote_servers").insert({ ...patch, owner_id: context.userId }).select("id").single();
     const { data: row, error } = await q;
-    if (error || !row) throw new Error(error?.code === "23505" ? "A server with that name already exists." : "Could not save server.");
+    if (error || !row) throw new Error(error?.code === "23505" ? "A server with that name already exists." : planLimitMessage(error) ?? "Could not save server.");
     return { id: row.id };
   });
 
