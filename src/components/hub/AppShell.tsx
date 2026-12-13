@@ -19,9 +19,9 @@ const NAV = [
 ] as const;
 const PRIMARY = ["/dashboard", "/files", "/agents", "/activity"] as const;
 
-export function AppShell({ email, children }: { email: string; children: ReactNode }) {
+export function AppShell({ email, offline = false, children }: { email: string; offline?: boolean; children: ReactNode }) {
   return (
-    <HubShell email={email} role="owner" title="Agent Resource Hub" nav={NAV} primary={PRIMARY}>
+    <HubShell offline={offline} email={email} role="owner" title="Agent Resource Hub" nav={NAV} primary={PRIMARY}>
       {children}
     </HubShell>
   );

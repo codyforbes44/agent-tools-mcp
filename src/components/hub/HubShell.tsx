@@ -1,7 +1,8 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { Hexagon, LogOut, Menu, Search, type LucideIcon } from "lucide-react";
+import { Hexagon, LogOut, Menu, Search, WifiOff, type LucideIcon } from "lucide-react";
+import { useOnline } from "@/hooks/use-online";
 import { supabase } from "@/integrations/supabase/client";
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -19,6 +20,7 @@ export function HubShell({
   title,
   nav,
   primary,
+  offline = false,
   children,
 }: {
   email: string;
@@ -26,8 +28,12 @@ export function HubShell({
   title: string;
   nav: readonly NavItem[];
   primary: readonly string[];
+  /** True when the page was opened without a connection. */
+  offline?: boolean;
   children: ReactNode;
 }) {
+  const online = useOnline();
+  const showOffline = offline || !online;
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -132,6 +138,12 @@ export function HubShell({
             <Search className="size-5" />
           </button>
         </header>
+        {showOffline && (
+          <div role="status" className="flex items-center gap-2 border-b bg-secondary px-4 py-2 text-xs text-muted-foreground sm:px-6 md:px-8">
+            <WifiOff className="size-3.5 shrink-0" />
+            <span className="min-w-0">Offline — only Local models works without internet. Everything else returns when you reconnect.</span>
+          </div>
+        )}
         <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 md:px-8 md:py-10">{children}</main>
       </div>
 
