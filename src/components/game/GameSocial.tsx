@@ -122,7 +122,7 @@ function Chat({ k, guest, pass, other, onBack }: { k: string; guest: string; pas
           <ul className="flex-1 space-y-2 overflow-y-auto">
             {!d ? <li className="text-sm text-muted-foreground">Loading…</li> : d.messages.length === 0 ? <li className="text-sm text-muted-foreground">Say hello.</li> : d.messages.map((x) => (
               <li key={x.id} className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm break-words ${x.mine ? "ml-auto bg-primary text-primary-foreground" : "bg-muted"}`}>
-                <p className="whitespace-pre-wrap">{x.body}</p><p className={`mt-0.5 text-[10px] ${x.mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{formatWhen(x.created_at)}</p>
+                <p className="whitespace-pre-wrap">{x.body}</p><p className={`mt-0.5 text-[11px] ${x.mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{formatWhen(x.created_at)}</p>
               </li>))}
             <div ref={end} />
           </ul>

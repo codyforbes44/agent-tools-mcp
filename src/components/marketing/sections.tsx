@@ -3,6 +3,7 @@ import {
   Activity, Bot, Check, MessagesSquare, Sparkles, UserCheck, Cpu, Eye, FileStack, HeartHandshake, KeyRound, KeySquare, Lock, Mic, Network, Plug, ShieldCheck, SlidersHorizontal,
 } from "lucide-react";
 import { PLANS, type PlanValue } from "@/lib/waitlist-rules";
+import { PlanFeatureList } from "@/components/hub/PlanFeatureList";
 import { cn } from "@/lib/utils";
 
 export function Eyebrow({ children }: { children: ReactNode }) {
@@ -37,7 +38,7 @@ export function ExamplePanel() {
     <figure className="rounded-xl border bg-card shadow-glow">
       <div className="flex items-center justify-between border-b px-4 py-2.5">
         <span className="font-mono text-xs text-muted-foreground">Your agents</span>
-        <span className="rounded-sm border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Example</span>
+        <span className="rounded-sm border px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Example</span>
       </div>
       <ul className="divide-y">
         {SAMPLE_AGENTS.map((a) => (
@@ -205,7 +206,7 @@ export function Integrations() {
 
 const DEV_POINTS = [
   { icon: Plug, text: "One address to connect any assistant that speaks MCP." },
-  { icon: KeySquare, text: "Keys for scripts and automations that can't sign in." },
+  { icon: KeySquare, text: "Keys for scripts and automations that can't sign in (Pro plan)." },
   { icon: SlidersHorizontal, text: "Permissions per agent and per tool, including read-only." },
   { icon: Activity, text: "Full call history, with refusals and failed connections." },
 ];
@@ -278,19 +279,12 @@ export function Pricing({ onChoose }: { onChoose: (plan: PlanValue) => void }) {
               </div>
               <p className="mt-3"><span className="text-4xl font-semibold tracking-tight">{p.price}</span><span className="text-sm text-muted-foreground">{p.per}</span></p>
               <p className="mt-2 text-sm text-muted-foreground">{p.blurb}</p>
-              <ul className="mt-5 flex-1 space-y-2 text-sm">
-                {p.features.map((f) => (
-                  <li key={f} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2">
-                    <Check className="mt-0.5 size-4 text-primary" />
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
+              <PlanFeatureList plan={p.value} className="mt-5 flex-1" />
               <a
                 href="#waitlist"
                 onClick={() => onChoose(p.value)}
                 className={cn(
-                  "mt-6 inline-flex h-10 items-center justify-center rounded-md px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  "mt-6 inline-flex h-11 items-center justify-center rounded-md px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   featured ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border hover:bg-accent",
                 )}
               >
@@ -300,18 +294,18 @@ export function Pricing({ onChoose }: { onChoose: (plan: PlanValue) => void }) {
           );
         })}
       </div>
-      <p className="mt-4 text-xs text-muted-foreground">You bring your own model keys on every plan.</p>
+      <p className="mt-4 text-xs text-muted-foreground">Chat models use your own keys on every plan. Voice minutes on Personal and Pro are included, up to the monthly amount shown.</p>
     </section>
   );
 }
 
 const QUESTIONS = [
-  { q: "Can I use Wardcove today?", a: "Not yet. Wardcove is in private use while we prepare to open it. Join the waitlist and we'll write to you when it's ready." },
+  { q: "Can I use Wardcove today?", a: "By invitation for now. We are letting people in a few at a time; join the waitlist and we'll send your invitation when there is room." },
   { q: "Which assistants does it work with?", a: "It is already in use with Claude Duo, Grok Bot, Meta Muse and Animates.AI. Any other assistant or tool that can connect to a Model Context Protocol (MCP) server works the same way, as do scripts and automations using a key." },
   { q: "Can an agent see all my secrets?", a: "No. An agent can only read the secrets you granted to that agent. Everything else is refused, and the attempt is recorded." },
-  { q: "Do I need my own model keys?", a: "Yes. You bring the keys for the models you use and store them in the vault. Models installed on your own PC need no key." },
+  { q: "Do I need my own model keys?", a: "For chat, yes: you bring the keys for the models you use and store them in the vault. Voice calls on Personal and Pro need no key and are included up to the plan's monthly minutes. Models installed on your own PC need no key." },
   { q: "Will the prices change?", a: "They might. The prices shown are what we plan to charge; people on the waitlist are told first if that changes." },
-  { q: "What do you do with my email?", a: "We use it only to tell you when Wardcove opens." },
+  { q: "What do you do with my email?", a: "We use it only to send your invitation and tell you when Wardcove opens." },
 ];
 
 export function Questions() {
@@ -321,14 +315,14 @@ export function Questions() {
         <SectionHeading eyebrow="Questions" title="Good things to ask first." />
         <div className="mt-8 divide-y rounded-lg border bg-card">
           {QUESTIONS.map((item) => (
-            <details key={item.q} className="group px-5 py-4">
-              <summary className="cursor-pointer list-none font-medium marker:hidden focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
-                <span className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+            <details key={item.q} className="group px-5">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center py-3 font-medium marker:hidden group-open:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+                <span className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                   {item.q}
-                  <span className="font-mono text-primary transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                  <span className="flex size-7 items-center justify-center rounded-full border font-mono text-primary transition-transform group-open:rotate-45 group-open:border-primary" aria-hidden="true">+</span>
                 </span>
               </summary>
-              <p className="mt-3 text-sm text-muted-foreground">{item.a}</p>
+              <p className="pb-5 text-sm text-muted-foreground">{item.a}</p>
             </details>
           ))}
         </div>

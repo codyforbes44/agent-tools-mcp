@@ -9,7 +9,7 @@ import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, C
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
-export type NavItem = { to: string; label: string; icon: LucideIcon; exact?: boolean };
+export type NavItem = { to: string; label: string; icon: LucideIcon; exact?: boolean; group?: string };
 
 /**
  * One layout for the owner's hub and each agent's dashboard.
@@ -43,6 +43,14 @@ export function HubShell({
   const isActive = (n: NavItem) => (n.exact ? pathname === n.to || pathname === `${n.to}/` : pathname.startsWith(n.to));
   const bottom = nav.filter((n) => primary.includes(n.to));
   const moreActive = !bottom.some(isActive);
+  // Pages in the phone "More" sheet, kept in menu order under their group heading.
+  const groups: { name: string; items: NavItem[] }[] = [];
+  for (const n of nav) {
+    const name = n.group ?? "";
+    const g = groups.find((x) => x.name === name);
+    if (g) g.items.push(n);
+    else groups.push({ name, items: [n] });
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -68,7 +76,7 @@ export function HubShell({
       {!compact && (
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{title}</p>
-          <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+          <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
             <span className="pulse-dot size-1.5 rounded-full bg-primary" /> {role}
           </p>
         </div>
@@ -87,11 +95,11 @@ export function HubShell({
         <button
           onClick={() => setSearch(true)}
           aria-label="Jump to a page"
-          className="mx-3 mb-3 flex items-center justify-center gap-2 rounded-md border border-sidebar-border bg-background/40 px-3 py-2 text-left text-xs text-muted-foreground transition-colors hover:text-foreground lg:justify-start"
+          className="mx-3 mb-3 flex min-h-11 items-center justify-center gap-2 lg:min-h-9 rounded-md border border-sidebar-border bg-background/40 px-3 py-2 text-left text-xs text-muted-foreground transition-colors hover:text-foreground lg:justify-start"
         >
           <Search className="size-3.5 shrink-0" />
           <span className="hidden flex-1 lg:inline">Jump to…</span>
-          <kbd className="hidden rounded border border-sidebar-border px-1.5 font-mono text-[10px] lg:inline">⌘K</kbd>
+          <kbd className="hidden rounded border border-sidebar-border px-1.5 font-mono text-[11px] lg:inline">⌘K</kbd>
         </button>
         <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 lg:px-3" aria-label="Main">
           {nav.map((n) => {
@@ -103,7 +111,7 @@ export function HubShell({
                 title={n.label}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center justify-center gap-2.5 rounded-md px-3 py-2.5 text-sm transition-colors lg:justify-start lg:py-2",
+                  "flex min-h-11 items-center justify-center gap-2.5 rounded-md px-3 text-sm transition-colors lg:min-h-9 lg:justify-start",
                   active ? "bg-sidebar-accent text-foreground" : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground",
                 )}
               >
@@ -120,7 +128,7 @@ export function HubShell({
             </div>
             <div className="hidden min-w-0 flex-1 lg:block">
               <p className="truncate text-xs">{email}</p>
-              <p className="font-mono text-[10px] text-muted-foreground">{role}</p>
+              <p className="font-mono text-[11px] text-muted-foreground">{role}</p>
             </div>
             <button onClick={signOut} aria-label="Sign out" className="rounded p-2 text-muted-foreground hover:bg-sidebar-accent hover:text-foreground">
               <LogOut className="size-4" />
@@ -133,7 +141,7 @@ export function HubShell({
         {/* Phone top bar */}
         <header className="sticky top-0 z-20 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b bg-background/80 px-4 pb-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] backdrop-blur md:hidden">
           <Brand />
-          <button onClick={() => setSearch(true)} aria-label="Jump to a page" className="flex size-10 items-center justify-center rounded-md text-muted-foreground">
+          <button onClick={() => setSearch(true)} aria-label="Jump to a page" className="flex size-11 items-center justify-center rounded-md text-muted-foreground">
             <Search className="size-5" />
           </button>
         </header>
@@ -180,31 +188,37 @@ export function HubShell({
           <SheetHeader>
             <SheetTitle>All pages</SheetTitle>
           </SheetHeader>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {nav.map((n) => {
-              const active = isActive(n);
-              return (
-                <Link
-                  key={n.to}
-                  to={n.to}
-                  onClick={() => setMore(false)}
-                  className={cn(
-                    "flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-lg border p-2 text-center text-xs",
-                    active ? "border-primary text-primary" : "text-foreground",
-                  )}
-                >
-                  <n.icon className="size-5" />
-                  {n.label}
-                </Link>
-              );
-            })}
-          </div>
+          {groups.map((g) => (
+            <section key={g.name} className="mt-4 first:mt-2">
+              {g.name && <h3 className="mb-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{g.name}</h3>}
+              <div className="grid grid-cols-3 gap-2">
+                {g.items.map((n) => {
+                  const active = isActive(n);
+                  return (
+                    <Link
+                      key={n.to}
+                      to={n.to}
+                      onClick={() => setMore(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-18 flex-col items-center justify-center gap-1.5 rounded-lg border p-2 text-center text-xs",
+                        active ? "border-primary text-primary" : "text-foreground",
+                      )}
+                    >
+                      <n.icon className="size-5" />
+                      {n.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
           <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border p-3">
             <div className="min-w-0">
               <p className="truncate text-sm">{email}</p>
-              <p className="font-mono text-[10px] text-muted-foreground">{role}</p>
+              <p className="font-mono text-[11px] text-muted-foreground">{role}</p>
             </div>
-            <button onClick={signOut} className="flex min-h-10 items-center gap-1.5 rounded-md border px-3 text-sm">
+            <button onClick={signOut} className="flex min-h-11 items-center gap-1.5 rounded-md border px-3 text-sm">
               <LogOut className="size-4" /> Sign out
             </button>
           </div>

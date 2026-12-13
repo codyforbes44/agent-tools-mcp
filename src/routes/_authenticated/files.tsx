@@ -171,7 +171,7 @@ function FilesPage() {
       <PageHeader
         eyebrow="Resources"
         title="Files"
-        description="Agent directories and owner files"
+        description="Each agent's own folder, plus files you keep for yourself or share."
         actions={
           <Button className="min-h-10 w-full sm:w-auto" onClick={() => inputRef.current?.click()} disabled={upload.isPending}>
             {upload.isPending ? <Loader2 className="animate-spin" /> : <Upload />} Upload
@@ -223,7 +223,7 @@ function FilesPage() {
 
       <div className="mb-4">
         <Select value={directory ?? "all"} onValueChange={(value) => navigate({ to: ".", search: (prev) => mergeSearch(prev, { directory: value === "all" ? undefined : value }), replace: true })}>
-          <SelectTrigger aria-label="Filter by agent directory" className="h-10 sm:w-64"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="Filter by agent directory" className="h-11 sm:w-64"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All directories</SelectItem>
             <SelectItem value="unassigned">Owner / unassigned</SelectItem>
@@ -237,7 +237,7 @@ function FilesPage() {
           <Input
             type="search"
             aria-label="Search files"
-            className="h-10 pl-8"
+            className="h-11 pl-8 text-base sm:text-sm"
             placeholder="Search files"
             value={q ?? ""}
             onChange={(e) => navigate({ to: ".", search: (prev) => mergeSearch(prev, { q: e.target.value || undefined }), replace: true })}
@@ -260,17 +260,17 @@ function FilesPage() {
       ) : (
         <ul className="divide-y rounded-lg border bg-card">
           {visible.slice(0, limit).map((f) => (
-            <li key={f.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+            <li key={f.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 px-3 py-2 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:gap-3 sm:px-4 sm:py-3">
               {f.mime_type.startsWith("image/") ? <ImageIcon className="size-4 text-muted-foreground" /> : <FileText className="size-4 text-muted-foreground" />}
-              <button className="min-h-10 min-w-0 text-left" onClick={() => openPreview(f)}>
-                <p className="truncate text-sm hover:text-primary">{f.name}</p>
+              <button className="min-h-11 min-w-0 py-1 text-left" onClick={() => openPreview(f)}>
+                <p className="line-clamp-2 break-words text-sm hover:text-primary sm:line-clamp-1">{f.name}</p>
                 <p className="truncate font-mono text-[11px] text-muted-foreground">
                   {f.folder ? `${f.folder}/ · ` : ""}{formatBytes(f.size_bytes)} · {f.mime_type}
                 </p>
                 <p className="truncate text-xs text-muted-foreground">{f.agents?.name ?? "Owner / unassigned"}{f.agent_id ? " directory" : ""}</p>
               </button>
-              <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span className={cn("w-16 text-right font-mono text-[10px]", !f.agent_id && f.agent_visible && "text-primary")}>{f.agent_id ? "Private" : f.agent_visible ? "Shared all" : "Owner only"}</span>
+              <label className="col-start-2 row-start-2 flex min-h-11 cursor-pointer items-center justify-between gap-3 text-xs text-muted-foreground sm:col-start-auto sm:row-start-auto sm:justify-end sm:gap-2">
+                <span className={cn("font-mono text-[11px] sm:w-16 sm:text-right", !f.agent_id && f.agent_visible && "text-primary")}>{f.agent_id ? "Private" : f.agent_visible ? "Shared all" : "Owner only"}</span>
                 <Switch
                   checked={f.agent_visible}
                   disabled={f.agent_id !== null}
@@ -280,7 +280,7 @@ function FilesPage() {
               </label>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="size-10" aria-label={`Actions for ${f.name}`}><MoreHorizontal /></Button>
+                  <Button variant="ghost" size="icon" className="col-start-3 row-start-1 size-11 sm:col-start-auto sm:row-start-auto" aria-label={`Actions for ${f.name}`}><MoreHorizontal /></Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onSelect={() => openPreview(f)}><Eye /> Preview</DropdownMenuItem>
@@ -351,7 +351,7 @@ function FolderChip({ active, onClick, children }: { active: boolean; onClick: (
     <button
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 font-mono text-xs transition-colors",
+        "inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 font-mono text-xs transition-colors",
         active ? "border-primary/50 bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground",
       )}
     >

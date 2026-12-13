@@ -27,7 +27,7 @@ export function ActivityList({ rows }: { rows: ActivityRow[] }) {
             </p>
             {r.detail && <p className="truncate font-mono text-xs text-muted-foreground">{r.detail}</p>}
           </div>
-          <Timestamp iso={r.created_at} className="col-start-2 font-mono text-[11px] text-muted-foreground sm:col-start-auto sm:shrink-0 sm:text-right" />
+          <Timestamp exact iso={r.created_at} className="col-start-2 font-mono text-[11px] text-muted-foreground sm:col-start-auto sm:shrink-0 sm:text-right" />
         </li>
       ))}
     </ul>

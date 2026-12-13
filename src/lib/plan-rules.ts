@@ -20,6 +20,24 @@ export const PLAN_NAMES: Record<PlanId, string> = { free: "Free", personal: "Per
 export const PLAN_PRICES: Record<PlanId, string> = { free: "$0", personal: "$15", pro: "$49" };
 export const PLAN_IDS: readonly PlanId[] = ["free", "personal", "pro"];
 
+export type PlanFeature = { text: string; included: boolean };
+
+/** What a plan includes, in the order shown on the homepage and the Plan page. Missing items are listed, never hidden. */
+export function planFeatures(id: PlanId): PlanFeature[] {
+  const l = PLAN_LIMITS[id];
+  return [
+    { text: `${limitText(l.maxAgents)} agents`, included: true },
+    { text: "Files, secret vault and per-agent permissions", included: true },
+    { text: "Models on your own PC", included: true },
+    l.maxServers === 0
+      ? { text: "Connected companions or services", included: false }
+      : { text: `${limitText(l.maxServers)} connected companions or services`, included: true },
+    l.voiceMinutes === 0 ? { text: "Voice calls", included: false } : { text: `${l.voiceMinutes} voice minutes a month`, included: true },
+    { text: "Keys for scripts", included: l.apiKeys },
+    { text: l.historyDays >= 365 ? "1 year of activity history" : `${l.historyDays} days of activity history`, included: true },
+  ];
+}
+
 export function isPlanId(v: unknown): v is PlanId {
   return v === "free" || v === "personal" || v === "pro";
 }

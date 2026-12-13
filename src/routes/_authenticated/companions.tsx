@@ -72,8 +72,8 @@ function CompanionsPage() {
 
   const stats = [
     { label: "Companions", value: companions.length, sub: `${companions.filter((c) => companionState(c) === "ready").length} connected` },
-    { label: "Inboxes on", value: companions.filter((c) => c.inbox_enabled).length, sub: "receiving messages" },
-    { label: "Waiting", value: allWaiting.length, sub: "held for your approval" },
+    { label: "Inboxes", value: companions.filter((c) => c.inbox_enabled).length, sub: "receiving" },
+    { label: "Waiting", value: allWaiting.length, sub: "to approve" },
   ];
 
   return (
@@ -97,9 +97,9 @@ function CompanionsPage() {
           <dl className="grid grid-cols-3 gap-3">
             {stats.map((s) => (
               <div key={s.label} className="rounded-lg border bg-card p-3 sm:p-4">
-                <dt className="truncate font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{s.label}</dt>
+                <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{s.label}</dt>
                 <dd className="mt-1.5 font-mono text-2xl font-semibold tabular-nums sm:text-3xl">{s.value}</dd>
-                <dd className="mt-1 truncate text-xs text-muted-foreground">{s.sub}</dd>
+                <dd className="mt-1 text-xs text-muted-foreground">{s.sub}</dd>
               </div>
             ))}
           </dl>

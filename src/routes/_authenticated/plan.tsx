@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Check } from "lucide-react";
 import { planUsageQuery } from "@/lib/hub-queries";
-import { PLAN_IDS, PLAN_LIMITS, PLAN_NAMES, PLAN_PRICES, isPlanId, limitText, usagePercent, type PlanId } from "@/lib/plan-rules";
+import { PLAN_IDS, PLAN_NAMES, PLAN_PRICES, isPlanId, usagePercent, type PlanId } from "@/lib/plan-rules";
+import { PlanFeatureList } from "@/components/hub/PlanFeatureList";
 import { pageHead } from "@/lib/head";
 import { PageHeader } from "@/components/hub/AppShell";
 import { Section } from "@/components/hub/blocks";
@@ -21,28 +21,17 @@ function Meter({ label, used, max, unit, to }: { label: string; used: number; ma
   return (
     <div className="rounded-lg border bg-card p-4">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-2">
-        <p className="truncate text-sm font-medium">{to ? <Link to={to} className="hover:underline">{label}</Link> : label}</p>
+        <p className="truncate text-sm font-medium">{to ? <Link to={to} className="-my-3 inline-flex min-h-11 items-center hover:underline">{label}</Link> : label}</p>
         <p className="text-sm tabular-nums text-muted-foreground">
-          <span className={cn("font-semibold text-foreground", full && "text-warning")}>{used}</span> / {limitText(max)}{unit ? ` ${unit}` : ""}
+          <span className={cn("font-semibold text-foreground", full && "text-warning")}>{used}</span>{max === null ? (unit ? ` ${unit}` : "") : ` / ${max}${unit ? ` ${unit}` : ""}`}
         </p>
       </div>
-      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+      {max === null ? <p className="mt-2 text-xs text-muted-foreground">No limit</p> : <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
         <div className={cn("h-full rounded-full", full ? "bg-warning" : "bg-primary")} style={{ width: `${pct}%` }} />
-      </div>
+      </div>}
       {full && <p className="mt-2 text-xs text-warning">You've reached this plan's limit.</p>}
     </div>
   );
-}
-
-function features(id: PlanId): string[] {
-  const l = PLAN_LIMITS[id];
-  return [
-    `${limitText(l.maxAgents)} agents`,
-    l.maxServers === 0 ? "No connected services" : `${limitText(l.maxServers)} connected companions or services`,
-    l.voiceMinutes === 0 ? "No voice calls" : `${l.voiceMinutes} voice minutes a month`,
-    l.apiKeys ? "Keys for scripts" : "No keys for scripts",
-    `${l.historyDays} days of activity history`,
-  ];
 }
 
 function PlanPage() {
@@ -74,14 +63,7 @@ function PlanPage() {
                   {mine && <Badge>Your plan</Badge>}
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground"><span className="text-xl font-semibold text-foreground">{PLAN_PRICES[id]}</span>{id === "free" ? "" : " / month"}</p>
-                <ul className="mt-3 space-y-1.5 text-sm">
-                  {features(id).map((f) => (
-                    <li key={f} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2">
-                      <Check className="mt-0.5 size-4 text-primary" />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
+                <PlanFeatureList plan={id} className="mt-3" />
               </div>
             );
           })}

@@ -1,3 +1,4 @@
+import { ACCESS_LABEL } from "@/components/hub/AgentEditor";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { queryOptions, useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -151,7 +152,7 @@ function AgentConsole() {
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-4">
-      <Link to="/agents/$agentId" params={{ agentId }} className="inline-flex min-h-10 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link to="/agents/$agentId" params={{ agentId }} className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> {agent.name}'s permissions
       </Link>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
@@ -160,14 +161,14 @@ function AgentConsole() {
             <AgentAvatar agent={agent} size="lg" working={send.isPending} />
             <div className="min-w-0">
               <h1 className="truncate text-lg font-semibold">{agent.name}</h1>
-              <p className="text-xs text-muted-foreground">
+              <p className="hidden text-xs text-muted-foreground sm:block">
                 {send.isPending ? "Working…" : agent.revoked ? "Revoked — the console can't act for this agent" : "Runs only what this agent is granted. Every call is logged."}
               </p>
             </div>
             {!agent.revoked && (
               <div className="flex gap-2">
                 <CopyCallLink agentId={agentId} iconOnly />
-                <Button onClick={call.start} disabled={call.busy} className="min-h-10">
+                <Button onClick={call.start} disabled={call.busy} className="min-h-11">
                   <Phone className="size-4" /> Call
                 </Button>
               </div>
@@ -176,7 +177,7 @@ function AgentConsole() {
           <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
             {msgs.length === 0 && (
               <p className="py-10 text-center text-sm text-muted-foreground">
-                {noActions ? "This agent has no chat access and no granted remote tools yet. Assign a model on its permissions page." : "Send a message or run one of the agent's tools below."}
+                {noActions || agent.revoked ? "No conversation yet." : "Send a message or run one of the agent's tools below."}
               </p>
             )}
             {msgs.map((m) => (
@@ -189,44 +190,53 @@ function AgentConsole() {
             {send.isPending && <div className="inline-flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> {agent.name} is working…</div>}
             <div ref={endRef} />
           </div>
-          <div className="sticky bottom-0 space-y-2 border-t bg-card p-3">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-              <Label htmlFor="console-mode" className="sr-only">Action</Label>
-              <Select value={mode} onValueChange={(v) => setMode(v as Mode)} disabled={noActions || agent.revoked}>
-                <SelectTrigger id="console-mode" className="h-10"><SelectValue placeholder="Choose an action" /></SelectTrigger>
-                <SelectContent>
-                  {modelName && <SelectItem value="model">Talk · {modelName}</SelectItem>}
-                  {agent.allow_meta_model && <SelectItem value="meta">Talk · Meta model</SelectItem>}
-                  {agent.allow_xai_model && <SelectItem value="xai">Talk · xAI</SelectItem>}
-                  {toolOptions.map((o) => <SelectItem key={o.value} value={o.value}>Run · {o.label}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              {mode === "meta" && <Badge variant="secondary" className="whitespace-nowrap">{usage.data ?? 0} / {agent.meta_model_daily_cap} today</Badge>}
-            </div>
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
-              <Label htmlFor="console-input" className="sr-only">Message</Label>
-              <Textarea
-                id="console-input"
-                rows={2}
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit(); }}
-                placeholder={mode === "meta" ? "Message the Meta model…" : mode === "xai" || mode === "model" ? `Message ${agent.name}…` : 'Plain text, or JSON arguments like {"text": "…"}'}
-                className="text-base sm:text-sm"
-                disabled={noActions || agent.revoked}
-              />
-              <Button size="icon" className="size-11" aria-label="Send" disabled={noActions || agent.revoked || send.isPending} onClick={submit}>
-                {send.isPending ? <Loader2 className="animate-spin" /> : <Send />}
+          {noActions || agent.revoked ? (
+            <div className="border-t p-4 text-sm text-muted-foreground" role="status">
+              <p>{agent.revoked ? "This agent is revoked, so the console can't act for it." : "Nothing to send yet: this agent has no chat model and no granted tools."}</p>
+              <Button asChild size="sm" variant="outline" className="mt-3 min-h-11">
+                <Link to="/agents/$agentId" params={{ agentId }}>{agent.revoked ? "Restore access on its page" : "Set up its permissions"}</Link>
               </Button>
             </div>
-            {error && <p className="text-xs text-destructive">{error}</p>}
-          </div>
+          ) : (
+          <div className="sticky bottom-0 space-y-2 border-t bg-card p-3">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                <Label htmlFor="console-mode" className="sr-only">Action</Label>
+                <Select value={mode} onValueChange={(v) => setMode(v as Mode)} disabled={noActions || agent.revoked}>
+                  <SelectTrigger id="console-mode" className="h-11"><SelectValue placeholder="Choose an action" /></SelectTrigger>
+                  <SelectContent>
+                    {modelName && <SelectItem value="model">Talk · {modelName}</SelectItem>}
+                    {agent.allow_meta_model && <SelectItem value="meta">Talk · Meta model</SelectItem>}
+                    {agent.allow_xai_model && <SelectItem value="xai">Talk · xAI</SelectItem>}
+                    {toolOptions.map((o) => <SelectItem key={o.value} value={o.value}>Run · {o.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                {mode === "meta" && <Badge variant="secondary" className="whitespace-nowrap">{usage.data ?? 0} / {agent.meta_model_daily_cap} today</Badge>}
+              </div>
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+                <Label htmlFor="console-input" className="sr-only">Message</Label>
+                <Textarea
+                  id="console-input"
+                  rows={2}
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit(); }}
+                  placeholder={mode === "meta" ? "Message the Meta model…" : mode === "xai" || mode === "model" ? `Message ${agent.name}…` : 'Plain text, or JSON arguments like {"text": "…"}'}
+                  className="text-base sm:text-sm"
+                  disabled={noActions || agent.revoked}
+                />
+                <Button size="icon" className="size-11" aria-label="Send" disabled={noActions || agent.revoked || send.isPending} onClick={submit}>
+                  {send.isPending ? <Loader2 className="animate-spin" /> : <Send />}
+                </Button>
+              </div>
+              {error && <p className="text-xs text-destructive">{error}</p>}
+            </div>
+          )}
         </section>
         <aside className="space-y-4">
           <div className="rounded-lg border bg-card p-4">
             <h2 className="mb-2 text-sm font-semibold">Granted to {agent.name}</h2>
             <ul className="space-y-2 text-sm">
-              <li className="flex items-center gap-2"><FileText className="size-4 text-muted-foreground" /> Files: {agent.file_access}</li>
+              <li className="flex items-center gap-2"><FileText className="size-4 text-muted-foreground" /> {ACCESS_LABEL[agent.file_access as keyof typeof ACCESS_LABEL] ?? agent.file_access}</li>
               <li className="flex items-center gap-2"><Sparkles className="size-4 text-muted-foreground" /> Meta model: {agent.allow_meta_model ? "on" : "off"}</li>
               <li className="flex items-start gap-2"><Sparkles className="mt-0.5 size-4 text-muted-foreground" /> <span className="min-w-0 break-words">Model: {modelName ?? "none"}</span></li>
               <li className="flex items-center gap-2"><Sparkles className="size-4 text-muted-foreground" /> xAI chat: {agent.allow_xai_model ? "on" : "off"}</li>

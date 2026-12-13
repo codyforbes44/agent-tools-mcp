@@ -51,24 +51,10 @@ function AgentDetail() {
 
   return (
     <>
-      <Link to="/agents" className="mb-4 inline-flex min-h-10 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link to="/agents" className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> All agents
       </Link>
       <div className="mx-auto max-w-2xl">
-        <Link to="/agents/$agentId/console" params={{ agentId: agent.id }} className="mb-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border bg-card p-4 transition-colors hover:bg-secondary/40">
-          <AgentAvatar agent={agent} size="lg" />
-          <div className="min-w-0">
-            <p className="truncate font-semibold">{agent.name}</p>
-            <p className="text-xs text-muted-foreground">Talk to this agent and run its granted tools</p>
-          </div>
-          <Button asChild size="sm" className="min-h-10"><span><MessagesSquare /> Console</span></Button>
-        </Link>
-        {!agent.revoked && (
-          <div className="-mt-2 mb-4 flex flex-wrap items-center justify-end gap-2 text-xs text-muted-foreground">
-            <span>Direct call link — needs your sign-in or this agent's own</span>
-            <CopyCallLink agentId={agent.id} />
-          </div>
-        )}
         <AgentCard
           agent={agent}
           secrets={secrets.map((s) => ({ id: s.id, name: s.name }))}
@@ -79,6 +65,16 @@ function AgentDetail() {
           onRemoteFiles={(serverId, on) => a.remoteFiles.mutate({ agentId: agent.id, serverId, on })}
           onRemoteInstructions={(serverId, on) => a.remoteInstr.mutate({ agentId: agent.id, serverId, on })}
           onDelete={() => setDeleting(true)}
+          lead={<AgentAvatar agent={agent} size="lg" />}
+          actions={
+            <>
+              <Button asChild size="sm" className="min-h-11">
+                <Link to="/agents/$agentId/console" params={{ agentId: agent.id }}><MessagesSquare /> Open console</Link>
+              </Button>
+              {!agent.revoked && <CopyCallLink agentId={agent.id} />}
+              <p className="basis-full text-xs text-muted-foreground">Talk to this agent and run the tools you granted it.{!agent.revoked && " The call link works only with your sign-in or this agent's own."}</p>
+            </>
+          }
         />
         {isSnowAgent(agent.name) && <SnowCampaignPanel agentId={agent.id} agentName={agent.name} />}
       </div>
@@ -87,7 +83,7 @@ function AgentDetail() {
           <AlertDialogHeader>
             <AlertDialogTitle>Remove {agent.name}?</AlertDialogTitle>
             <AlertDialogDescription>
-              Its permissions are erased. If the client connects again it reappears as a new agent with default read access — use Revoke to block it permanently.
+              Its permissions are erased. If the client connects again it reappears as a new agent with no access to your files. Use Revoke to block it for good.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

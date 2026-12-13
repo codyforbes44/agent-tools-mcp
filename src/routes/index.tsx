@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { Menu } from "lucide-react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { BRAND, BRAND_DESCRIPTION, BRAND_TAGLINE, SITE_URL } from "@/lib/brand";
 import type { PlanValue } from "@/lib/waitlist-rules";
 import { SHARE_IMAGE_META } from "@/lib/share-image";
@@ -41,29 +43,48 @@ export const Route = createFileRoute("/")({
 });
 
 const linkClass = "rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
+const tap = "inline-flex min-h-11 items-center";
+const SECTIONS = [
+  { href: "#features", label: "Features" },
+  { href: "#integrations", label: "Works with" },
+  { href: "#pricing", label: "Pricing" },
+  { href: "#questions", label: "Questions" },
+] as const;
 const cta = "inline-flex h-11 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 function HomePage() {
   const [plan, setPlan] = useState<PlanValue>("undecided");
+  const [menu, setMenu] = useState(false);
 
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 sm:px-6">
-          <a href="#top" className="flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+          <a href="#top" className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
             <WardcoveMark className="size-8" />
             <span className="truncate text-lg font-semibold tracking-tight">{BRAND}</span>
           </a>
-          <nav aria-label="Main" className="flex shrink-0 items-center gap-4 sm:gap-6">
-            <a href="#features" className={`${linkClass} hidden md:inline`}>Features</a>
-            <a href="#integrations" className={`${linkClass} hidden md:inline`}>Works with</a>
-            <a href="#pricing" className={`${linkClass} hidden md:inline`}>Pricing</a>
-            <a href="#questions" className={`${linkClass} hidden md:inline`}>Questions</a>
-            <Link to="/dashboard" className={linkClass}>Sign in</Link>
-            <a href="#waitlist" className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          <nav aria-label="Main" className="flex shrink-0 items-center gap-2 md:gap-6">
+            {SECTIONS.map((x) => <a key={x.href} href={x.href} className={`${linkClass} hidden min-h-11 items-center md:inline-flex`}>{x.label}</a>)}
+            <Link to="/dashboard" className={`${linkClass} ${tap} max-md:hidden`}>Sign in</Link>
+            <a href="#waitlist" className="inline-flex h-11 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
               <span className="sm:hidden">Join</span>
               <span className="hidden sm:inline">Join the waitlist</span>
             </a>
+            <Sheet open={menu} onOpenChange={setMenu}>
+              <SheetTrigger className="flex size-11 items-center justify-center rounded-md border text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:hidden" aria-label="Open menu">
+                <Menu className="size-5" />
+              </SheetTrigger>
+              <SheetContent side="right" className="w-72">
+                <SheetHeader><SheetTitle>{BRAND}</SheetTitle></SheetHeader>
+                <nav aria-label="Sections" className="mt-2 grid px-4">
+                  {SECTIONS.map((x) => (
+                    <a key={x.href} href={x.href} onClick={() => setMenu(false)} className="flex min-h-12 items-center border-b text-base">{x.label}</a>
+                  ))}
+                  <Link to="/dashboard" onClick={() => setMenu(false)} className="flex min-h-12 items-center text-base text-muted-foreground">Sign in</Link>
+                </nav>
+              </SheetContent>
+            </Sheet>
           </nav>
         </div>
       </header>
@@ -81,7 +102,7 @@ function HomePage() {
                 <a href="#waitlist" className={cta}>Join the waitlist</a>
                 <a href="#features" className="inline-flex h-11 items-center justify-center rounded-md border px-5 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">See what's inside</a>
               </div>
-              <p className="mt-4 text-sm text-muted-foreground">Opening soon. No payment needed to join.</p>
+              <p className="mt-4 text-sm text-muted-foreground">Open by invitation. No payment needed to join the waitlist.</p>
             </div>
             <ExamplePanel />
           </div>
@@ -112,9 +133,9 @@ function HomePage() {
             <span>{BRAND} · by 3bi</span>
           </div>
           <div className="flex gap-5">
-            <a href="#pricing" className={linkClass}>Pricing</a>
-            <a href="#questions" className={linkClass}>Questions</a>
-            <Link to="/dashboard" className={linkClass}>Sign in</Link>
+            <a href="#pricing" className={`${linkClass} ${tap}`}>Pricing</a>
+            <a href="#questions" className={`${linkClass} ${tap}`}>Questions</a>
+            <Link to="/dashboard" className={`${linkClass} ${tap}`}>Sign in</Link>
           </div>
         </div>
       </footer>

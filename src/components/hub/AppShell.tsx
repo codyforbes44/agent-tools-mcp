@@ -2,23 +2,27 @@ import type { ReactNode } from "react";
 import { Activity, Bot, Cpu, Users, Gauge, FileStack, KeyRound, KeySquare, LayoutDashboard, Gamepad2, HeartHandshake, MessagesSquare, Network, Plug, Zap } from "lucide-react";
 import { HubShell } from "./HubShell";
 
+const A = "Agents and access";
+const C = "Companions and services";
+const Y = "Account";
+const S = "Site admin";
 const NAV = [
-  { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { to: "/files", label: "Files", icon: FileStack },
-  { to: "/secrets", label: "Secrets", icon: KeyRound },
-  { to: "/agents", label: "Agents", icon: Bot },
-  { to: "/local-models", label: "Local models", icon: Cpu },
-  { to: "/remote-servers", label: "Remote servers", icon: Network },
-  { to: "/companions", label: "Companions", icon: HeartHandshake },
-  { to: "/conversations", label: "Conversations", icon: MessagesSquare },
-  { to: "/zapier", label: "Zapier", icon: Zap },
-  { to: "/game", label: "Island game", icon: Gamepad2, admin: true },
-  { to: "/activity", label: "Activity", icon: Activity },
-  { to: "/api-keys", label: "API keys", icon: KeySquare },
-  { to: "/plan", label: "Plan", icon: Gauge },
-  { to: "/waitlist", label: "Waitlist", icon: Users, admin: true },
-  { to: "/connect", label: "Connect", icon: Plug },
-] as const satisfies readonly { to: string; label: string; icon: typeof Bot; admin?: boolean }[];
+  { to: "/dashboard", label: "Overview", icon: LayoutDashboard, group: A },
+  { to: "/agents", label: "Agents", icon: Bot, group: A },
+  { to: "/files", label: "Files", icon: FileStack, group: A },
+  { to: "/secrets", label: "Secrets", icon: KeyRound, group: A },
+  { to: "/activity", label: "Activity", icon: Activity, group: A },
+  { to: "/connect", label: "Connect", icon: Plug, group: A },
+  { to: "/companions", label: "Companions", icon: HeartHandshake, group: C },
+  { to: "/conversations", label: "Conversations", icon: MessagesSquare, group: C },
+  { to: "/remote-servers", label: "Remote servers", icon: Network, group: C },
+  { to: "/zapier", label: "Zapier", icon: Zap, group: C },
+  { to: "/local-models", label: "Local models", icon: Cpu, group: C },
+  { to: "/plan", label: "Plan", icon: Gauge, group: Y },
+  { to: "/api-keys", label: "API keys", icon: KeySquare, group: Y },
+  { to: "/waitlist", label: "Waitlist", icon: Users, group: S, admin: true },
+  { to: "/game", label: "Island game", icon: Gamepad2, group: S, admin: true },
+] as const satisfies readonly { to: string; label: string; icon: typeof Bot; group: string; admin?: boolean }[];
 const PRIMARY = ["/dashboard", "/files", "/agents", "/activity"] as const;
 
 export function AppShell({ email, offline = false, admin = false, children }: { email: string; offline?: boolean; admin?: boolean; children: ReactNode }) {

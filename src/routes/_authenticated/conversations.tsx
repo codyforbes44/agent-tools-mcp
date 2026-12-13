@@ -146,7 +146,7 @@ function ConversationsPage() {
                       <div className="min-w-0">
                         <div className="mb-1 flex flex-wrap items-center gap-2">
                           <span className={mine ? "text-sm font-medium" : "text-sm font-medium text-primary"}>{r.speaker}</span>
-                          <Badge variant="outline" className="text-[10px]">{SOURCE_LABEL[r.source] ?? r.source}{companion ? ` · ${companion}` : ""}</Badge>
+                          <Badge variant="outline" className="text-[11px]">{SOURCE_LABEL[r.source] ?? r.source}{companion ? ` · ${companion}` : ""}</Badge>
                         </div>
                         <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{r.text}</p>
                       </div>

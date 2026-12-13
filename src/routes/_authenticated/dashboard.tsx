@@ -35,22 +35,22 @@ function Dashboard() {
 
   const stats = [
     { label: "Files", value: files.length, sub: formatBytes(totalBytes), icon: FileStack, to: "/files" as const },
-    { label: "Secrets", value: secrets.length, sub: "encrypted at rest", icon: KeyRound, to: "/secrets" as const },
+    { label: "Secrets", value: secrets.length, sub: "encrypted", icon: KeyRound, to: "/secrets" as const },
     { label: "Agents", value: active, sub: `${agents.length - active} revoked`, icon: Bot, to: "/agents" as const },
-    { label: "Calls · 24h", value: calls24h, sub: `${failures.filter((f) => new Date(f.created_at).getTime() > dayAgo).length} failed sign-ins · 24h`, icon: Activity, to: "/activity" as const },
+    { label: "Calls · 24h", value: calls24h, sub: `${failures.filter((f) => new Date(f.created_at).getTime() > dayAgo).length} failed sign-ins`, icon: Activity, to: "/activity" as const },
   ];
 
   return (
     <>
       <PageHeader
-        eyebrow="Control plane"
+        eyebrow="Your Hub"
         title="Overview"
-        description="Files, secrets and agent identities exposed through your MCP server."
+        description="What your agents can reach, and what they did lately."
         actions={
           <>
-            <Button asChild variant="outline" size="sm"><Link to="/files"><Upload /> Upload file</Link></Button>
-            <Button asChild variant="outline" size="sm"><Link to="/secrets"><KeyRound /> Add secret</Link></Button>
-            <Button asChild size="sm"><Link to="/connect"><Plug /> Connect agent</Link></Button>
+            <Button asChild variant="outline" size="sm" className="min-h-11"><Link to="/files"><Upload /> Upload file</Link></Button>
+            <Button asChild variant="outline" size="sm" className="min-h-11"><Link to="/secrets"><KeyRound /> Add secret</Link></Button>
+            <Button asChild size="sm" className="min-h-11"><Link to="/connect"><Plug /> Connect agent</Link></Button>
           </>
         }
       />
@@ -63,18 +63,18 @@ function Dashboard() {
               <s.icon className="size-4 group-hover:text-primary" />
             </div>
             <p className="mt-2 font-mono text-2xl font-semibold tabular-nums sm:mt-3 sm:text-3xl">{s.value}</p>
-            <p className="mt-1 truncate text-xs text-muted-foreground">{s.sub}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{s.sub}</p>
           </Link>
         ))}
       </div>
 
       <div className="mt-6 grid gap-6 sm:mt-10 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section>
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-1 flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
               <span className="pulse-dot size-1.5 rounded-full bg-primary" /> Live agent activity
             </h2>
-            <Link to="/activity" className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+            <Link to="/activity" className="flex min-h-11 items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
               All activity <ArrowUpRight className="size-3" />
             </Link>
           </div>
@@ -94,7 +94,7 @@ function Dashboard() {
                   <Link to="/agents/$agentId" params={{ agentId: a.id }} className="grid min-h-12 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border bg-card px-3 py-2.5 hover:border-primary/40">
                     <Bot className="size-4 text-muted-foreground" />
                     <span className="truncate text-sm">{a.name}</span>
-                    <span className={a.revoked ? "font-mono text-[10px] text-destructive" : "font-mono text-[10px] text-success"}>
+                    <span className={a.revoked ? "font-mono text-[11px] text-destructive" : "font-mono text-[11px] text-success"}>
                       {a.revoked ? "REVOKED" : "ACTIVE"}
                     </span>
                   </Link>

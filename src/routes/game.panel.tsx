@@ -1,3 +1,4 @@
+import { WardcoveMark } from "@/components/marketing/WardcoveMark";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -28,7 +29,13 @@ function GamePanel() {
   const panel = useQuery({ queryKey: ["game-panel", k, guest], enabled: !!k, queryFn: () => load({ data: guest ? { k: k!, guest } : { k: k! } }), refetchInterval: 15_000 });
 
   if (!k || (panel.data && !panel.data.ok)) {
-    return <Shell><p className="text-sm text-muted-foreground">This panel link is missing its game code or is no longer valid.</p></Shell>;
+    return (
+      <main className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center gap-3 px-6 text-center">
+        <WardcoveMark className="size-10" />
+        <h1 className="text-lg font-semibold">This panel can't open</h1>
+        <p className="text-sm text-muted-foreground">The link is missing its game code, or the code is no longer valid. Open the panel again from inside the game.</p>
+      </main>
+    );
   }
   const d = panel.data?.ok ? panel.data : null;
   return (

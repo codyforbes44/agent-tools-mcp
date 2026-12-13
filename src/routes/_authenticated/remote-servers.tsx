@@ -1,3 +1,4 @@
+import { plainServerError } from "@/lib/server-error-text";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -104,8 +105,8 @@ function RemoteServersPage() {
       ) : !selectedId ? (
         <ul className="divide-y rounded-lg border bg-card">
           {servers.map((s) => (
-            <li key={s.id}>
-              <Link to="/remote-servers" search={{ server: s.id }} className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 transition-colors hover:bg-secondary/40", !s.enabled && "opacity-70")}>
+            <li key={s.id} className={cn(!s.enabled && "opacity-70")}>
+              <Link to="/remote-servers" search={{ server: s.id }} className="grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 transition-colors hover:bg-secondary/40">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{s.name}</p>
                   <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs">
@@ -117,6 +118,14 @@ function RemoteServersPage() {
                 </div>
                 <ChevronRight className="size-4 text-muted-foreground" />
               </Link>
+              {s.last_status === "error" && (
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 pb-3">
+                  <p className="text-xs text-destructive" title={s.last_error ?? undefined}>{plainServerError(s.last_error)}</p>
+                  <Button size="sm" variant="outline" className="min-h-11" disabled={testMut.isPending && testMut.variables === s.id} onClick={() => testMut.mutate(s.id)}>
+                    <RefreshCw className={cn(testMut.isPending && testMut.variables === s.id && "animate-spin")} /> Check again
+                  </Button>
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -127,7 +136,7 @@ function RemoteServersPage() {
         </div>
       ) : (
         <div className="mx-auto max-w-2xl">
-          <Link to="/remote-servers" className="mb-4 inline-flex min-h-10 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <Link to="/remote-servers" className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft className="size-4" /> All remote servers
           </Link>
           {selected.map((s) => (
@@ -137,7 +146,7 @@ function RemoteServersPage() {
                   <h2 className="truncate font-semibold">{s.name}</h2>
                   <p className="truncate font-mono text-xs text-muted-foreground">{s.url}</p>
                 </div>
-                <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                <label className="flex min-h-11 cursor-pointer items-center gap-2 text-xs text-muted-foreground">
                   {s.enabled ? "On" : "Off"}
                   <Switch aria-label={`Turn ${s.name} on or off`} checked={s.enabled} onCheckedChange={(v) => toggle.mutate({ id: s.id, enabled: v })} />
                 </label>
@@ -154,7 +163,7 @@ function RemoteServersPage() {
                   {s.last_checked_at && <span className="text-muted-foreground">checked {formatWhen(s.last_checked_at)}</span>}
                 </div>
                 {s.auth_type === "oauth" && <OAuthRow server={s} onChanged={refresh} />}
-                {s.last_status === "error" && s.last_error && <p className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-destructive">{s.last_error}</p>}
+                {s.last_status === "error" && <div className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-destructive"><p>{plainServerError(s.last_error)}</p>{s.last_error && <p className="mt-1 break-words font-mono text-[11px] opacity-80">{s.last_error}</p>}</div>}
                 {s.kind === "rest" ? (
                   <p className="text-muted-foreground">API service. Granted agents send requests with <span className="font-mono">call_external_api</span>; the hub adds the key and stays on this address.</p>
                 ) : <div>
@@ -166,7 +175,7 @@ function RemoteServersPage() {
                       {s.tools.map((t) => (
                         <li key={t.name} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 rounded-md border px-2 py-1">
                           <span className="min-w-0"><span className="font-mono">{t.name}</span>{t.description && <span className="block truncate text-muted-foreground">{t.description}</span>}</span>
-                          <span className={cn("shrink-0 self-center rounded px-1.5 py-0.5 text-[10px]", t.readOnly ? "bg-primary/10 text-primary" : "bg-amber-500/10 text-amber-500")}>{t.readOnly ? "read-only" : "can change"}</span>
+                          <span className={cn("shrink-0 self-center rounded px-1.5 py-0.5 text-[11px]", t.readOnly ? "bg-primary/10 text-primary" : "bg-amber-500/10 text-amber-500")}>{t.readOnly ? "read-only" : "can change"}</span>
                         </li>
                       ))}
                     </ul>
@@ -176,12 +185,12 @@ function RemoteServersPage() {
               <InboxPanel server={s} onChanged={refresh} />
               {(s.inbox_enabled || s.tools.some((t) => t.name === "ask")) && <CapabilitiesPanel server={s} />}
               <footer className="flex flex-wrap gap-2 border-t p-3">
-                <Button size="sm" variant="outline" className="min-h-10" disabled={testMut.isPending && testMut.variables === s.id} onClick={() => testMut.mutate(s.id)}>
+                <Button size="sm" variant="outline" className="min-h-11" disabled={testMut.isPending && testMut.variables === s.id} onClick={() => testMut.mutate(s.id)}>
                   <RefreshCw className={cn(testMut.isPending && testMut.variables === s.id && "animate-spin")} /> Test & refresh tools
                 </Button>
                 {s.tools.some((t) => t.name === "ask") && <KnowledgeButton id={s.id} name={s.name} />}
-                <Button size="sm" variant="ghost" className="min-h-10" onClick={() => setEditing(s)}><Pencil /> Edit</Button>
-                <Button size="sm" variant="ghost" className="min-h-10" onClick={() => setDeleting(s)}><Trash2 /> Remove</Button>
+                <Button size="sm" variant="ghost" className="min-h-11" onClick={() => setEditing(s)}><Pencil /> Edit</Button>
+                <Button size="sm" variant="ghost" className="min-h-11" onClick={() => setDeleting(s)}><Trash2 /> Remove</Button>
               </footer>
             </article>
           ))}
@@ -381,7 +390,7 @@ function InboxPanel({ server, onChanged }: { server: RemoteServerRow; onChanged:
       )}
       {server.inbox_enabled && !issued && (
         <div className="flex items-center gap-2 text-muted-foreground">
-          Lost the secret? <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => mut.mutate(true)}>Issue new secret</Button>
+          Lost the secret? <Button size="sm" variant="ghost" className="min-h-11 px-2" onClick={() => mut.mutate(true)}>Issue new secret</Button>
         </div>
       )}
       {server.inbox_enabled && (
@@ -393,7 +402,7 @@ function InboxPanel({ server, onChanged }: { server: RemoteServerRow; onChanged:
                   <span className="block whitespace-pre-wrap break-words">{m.text}</span>
                   <span className="text-muted-foreground">{formatWhen(m.created_at)} · {m.read_at ? "read by agent" : "unread"}</span>
                 </span>
-                <Button size="icon" variant="ghost" className="size-6 shrink-0" aria-label="Delete message" onClick={() => del.mutate(m.id)}><Trash2 className="size-3" /></Button>
+                <Button size="icon" variant="ghost" className="size-11 shrink-0" aria-label="Delete message" onClick={() => del.mutate(m.id)}><Trash2 className="size-3" /></Button>
               </li>
             ))}
           </ul>

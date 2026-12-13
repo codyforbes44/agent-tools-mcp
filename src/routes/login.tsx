@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { SITE_URL } from "@/lib/brand";
@@ -82,15 +82,15 @@ function LoginPage() {
   }
 
   return (
-    <main className="bg-grid flex min-h-screen items-center justify-center px-4">
+    <main className="bg-grid flex min-h-dvh items-center justify-center px-4 py-8">
       <div className="w-full max-w-sm">
-        <div className="mb-8 flex items-center gap-3">
+        <Link to="/" className="mb-6 flex min-h-11 items-center gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring" aria-label="Wardcove home">
           <WardcoveMark className="size-10" />
           <div>
             <h1 className="text-lg font-semibold leading-tight">Wardcove</h1>
             <p className="font-mono text-xs text-muted-foreground">A private home for your agents</p>
           </div>
-        </div>
+        </Link>
 
         <div className="rounded-lg border bg-card p-6">
           {sent ? (
@@ -124,12 +124,12 @@ function LoginPage() {
                 {mode === "signin" ? "Sign in" : "Create account"}
               </Button>
               {ownerExists !== null && mode === "signin" && (
-                <button type="button" className="w-full text-sm text-muted-foreground hover:text-foreground" onClick={() => setMode("signup")}>
+                <button type="button" className="min-h-11 w-full rounded-md text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" onClick={() => setMode("signup")}>
                   Have an invitation? Create an account
                 </button>
               )}
               {mode === "signup" && (
-                <button type="button" className="w-full text-sm text-muted-foreground hover:text-foreground" onClick={() => setMode("signin")}>
+                <button type="button" className="min-h-11 w-full rounded-md text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" onClick={() => setMode("signin")}>
                   Already have an account? Sign in
                 </button>
               )}

@@ -138,8 +138,8 @@ function ZapierPage() {
 
 function StatusPill({ ok }: { ok: boolean }) {
   return ok
-    ? <span className="flex items-center gap-1 rounded-full border border-success/40 px-2 py-0.5 font-mono text-[10px] text-success"><CircleCheck className="size-3" />CONNECTED</span>
-    : <span className="flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] text-muted-foreground"><Zap className="size-3" />NOT CONNECTED</span>;
+    ? <span className="flex items-center gap-1 rounded-full border border-success/40 px-2 py-0.5 font-mono text-[11px] text-success"><CircleCheck className="size-3" />CONNECTED</span>
+    : <span className="flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[11px] text-muted-foreground"><Zap className="size-3" />NOT CONNECTED</span>;
 }
 
 function ZapInbox({ server, onChanged }: { server: RemoteServerRow; onChanged: () => void }) {
@@ -155,7 +155,7 @@ function ZapInbox({ server, onChanged }: { server: RemoteServerRow; onChanged: (
 
   return (
     <div className="space-y-4">
-      <label className="flex items-center justify-between gap-3">
+      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
         <span>Accept events from Zaps</span>
         <Switch checked={server.inbox_enabled} disabled={toggle.isPending} onCheckedChange={(v) => toggle.mutate(v)} aria-label="Accept events from Zaps" />
       </label>
@@ -181,7 +181,7 @@ function ZapInbox({ server, onChanged }: { server: RemoteServerRow; onChanged: (
             <ul className="space-y-1.5">
               {events.slice(0, 10).map((e) => (
                 <li key={e.id} className="rounded-md border p-2 text-xs">
-                  <p className="font-mono text-[10px] text-muted-foreground">{formatWhen(e.created_at)}</p>
+                  <p className="font-mono text-[11px] text-muted-foreground">{formatWhen(e.created_at)}</p>
                   <p className="line-clamp-3 whitespace-pre-wrap">{e.text}</p>
                 </li>
               ))}

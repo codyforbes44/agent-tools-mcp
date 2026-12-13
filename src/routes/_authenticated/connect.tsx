@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Copy, ShieldCheck } from "lucide-react";
 import { pageHead } from "@/lib/head";
+import { SITE_URL } from "@/lib/brand";
 import { PageHeader } from "@/components/hub/AppShell";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -33,46 +33,43 @@ const TOOLS = [
 
 function CopyBlock({ text }: { text: string }) {
   return (
-    <div className="group relative">
-      <pre className="overflow-x-auto rounded-md border bg-background p-4 pr-12 font-mono text-xs leading-relaxed">{text}</pre>
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+      <pre className="overflow-x-auto rounded-md border bg-background p-3 font-mono text-xs leading-relaxed">{text}</pre>
       <button
         aria-label="Copy"
-        onClick={() => { navigator.clipboard.writeText(text); toast.success("Copied"); }}
-        className="absolute right-1 top-1 flex size-10 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+        onClick={() => { void navigator.clipboard.writeText(text); toast.success("Copied"); }}
+        className="flex size-11 items-center justify-center rounded-md border text-muted-foreground hover:bg-accent hover:text-foreground"
       >
-        <Copy className="size-3.5" />
+        <Copy className="size-4" />
       </button>
     </div>
   );
 }
 
 function ConnectPage() {
-  const [origin, setOrigin] = useState("https://tah.3bi.io");
-  useEffect(() => {
-    setOrigin(window.location.origin);
-  }, []);
-  const url = `${origin}/mcp`;
+  // Always the live address: a preview address can't be reached by an outside assistant.
+  const url = `${SITE_URL}/mcp`;
 
   return (
     <>
-      <PageHeader eyebrow="Integrate" title="Connect an agent" description="Point any MCP-capable AI client at your server. On first connect you'll be asked to sign in and approve it." />
+      <PageHeader eyebrow="Set up" title="Connect an agent" description="Give your assistant this address. The first time it connects you sign in and approve it." />
 
       <section className="rounded-lg border bg-card p-4 sm:p-5">
-        <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">MCP server URL</p>
+        <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Your Hub address (MCP)</p>
         <div className="mt-2"><CopyBlock text={url} /></div>
         <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
           <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-primary" />
-          Protected with OAuth. Use the published address of your app; the preview address only works for testing in this browser.
+          Each assistant signs in, and you approve it the first time it connects. It starts with no access to your files.
         </p>
       </section>
 
       <section className="mt-6">
         <Tabs defaultValue="claude">
-          <TabsList>
-            <TabsTrigger value="claude">Claude</TabsTrigger>
-            <TabsTrigger value="chatgpt">ChatGPT</TabsTrigger>
-            <TabsTrigger value="cursor">Cursor</TabsTrigger>
-            <TabsTrigger value="other">Other</TabsTrigger>
+          <TabsList className="grid h-auto w-full grid-cols-4 sm:inline-grid sm:w-auto">
+            <TabsTrigger className="min-h-10" value="claude">Claude</TabsTrigger>
+            <TabsTrigger className="min-h-10" value="chatgpt">ChatGPT</TabsTrigger>
+            <TabsTrigger className="min-h-10" value="cursor">Cursor</TabsTrigger>
+            <TabsTrigger className="min-h-10" value="other">Other</TabsTrigger>
           </TabsList>
           <TabsContent value="claude" className="space-y-3 pt-3 text-sm text-muted-foreground">
             <p>In Claude, open <span className="text-foreground">Settings → Connectors → Add custom connector</span>, paste the URL and connect. For Claude Code:</p>

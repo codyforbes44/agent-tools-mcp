@@ -131,7 +131,7 @@ function SecretsPage() {
               <li key={s.id} className="rounded-lg border bg-card p-4">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                   <div className="min-w-0">
-                    <p className="flex min-w-0 items-center gap-2 font-mono text-sm font-medium"><span className="truncate">{s.name}</span>{isProtectedSecret(s.name) && <span className="shrink-0 rounded-full border border-warning/40 px-1.5 py-0.5 font-sans text-[10px] text-warning">Protected</span>}</p>
+                    <p className="flex min-w-0 items-center gap-2 font-mono text-sm font-medium"><span className="truncate">{s.name}</span>{isProtectedSecret(s.name) && <span className="shrink-0 rounded-full border border-warning/40 px-1.5 py-0.5 font-sans text-[11px] text-warning">Protected</span>}</p>
                     {s.description && <p className="mt-0.5 truncate text-xs text-muted-foreground">{s.description}</p>}
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
@@ -169,7 +169,7 @@ function SecretsPage() {
                                   onCheckedChange={(v) => toggleGrant.mutate({ secretId: s.id, agentId: a.id, on: v === true })}
                                 />
                                 <span className="truncate">{a.name}</span>
-                                {a.revoked && <span className="ml-auto font-mono text-[10px] text-destructive">revoked</span>}
+                                {a.revoked && <span className="ml-auto font-mono text-[11px] text-destructive">revoked</span>}
                               </label>
                             </li>
                           ))}

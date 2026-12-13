@@ -44,10 +44,10 @@ function AgentsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Identity"
+        eyebrow="Your agents"
         title="Agents"
-        description="Each agent has its own identity. Open one to set what it can touch, or cut it off instantly."
-        actions={<><NewAgentButton /><Button asChild size="sm" variant="outline" className="min-h-10"><Link to="/connect"><Plug /> Connect an agent</Link></Button></>}
+        description="Open an agent to choose what it can reach, or switch it off."
+        actions={<><NewAgentButton /><Button asChild size="sm" variant="outline" className="min-h-11"><Link to="/connect"><Plug /> Connect an agent</Link></Button></>}
       />
       {agents.length === 0 ? (
         <EmptyState icon={Bot} title="No agents connected" body="When an AI client connects to your MCP server and you approve it, it shows up here with its own permissions." action={<Button asChild size="sm"><Link to="/connect"><Plug /> See how to connect</Link></Button>} />
@@ -58,13 +58,13 @@ function AgentsPage() {
               <Link
                 to="/agents/$agentId"
                 params={{ agentId: a.id }}
-                className={cn("grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 transition-colors hover:bg-secondary/40", a.revoked && "opacity-70")}
+                className={cn("grid min-h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 transition-colors hover:bg-secondary/40", a.revoked && "opacity-70")}
               >
                 <AgentAvatar agent={a} />
                 <div className="min-w-0">
-                  <p className="flex items-center gap-2 truncate font-medium">
-                    {a.name}
-                    <span className={cn("rounded-full border px-1.5 py-0.5 font-mono text-[10px]", a.revoked ? "border-destructive/40 text-destructive" : "border-success/40 text-success")}>
+                  <p className="grid grid-cols-[minmax(0,auto)_auto] items-center justify-start gap-2 font-medium">
+                    <span className="truncate">{a.name}</span>
+                    <span className={cn("rounded-full border px-1.5 py-0.5 font-mono text-[11px]", a.revoked ? "border-destructive/40 text-destructive" : "border-success/40 text-success")}>
                       {a.revoked ? "REVOKED" : "ACTIVE"}
                     </span>
                   </p>
@@ -75,8 +75,8 @@ function AgentsPage() {
                     {a.allow_meta_model && <span className="inline-flex items-center gap-1"><Sparkles className="size-3" />Meta</span>}
                     {a.kind === "hosted" && <span>Hub-hosted</span>}
                     {agentModelLabel(a) && <span className="font-mono">{agentModelLabel(a)}</span>}
-                    <span>{a.last_seen_at ? <>Connected · last seen <Timestamp iso={a.last_seen_at} /></> : "Last seen: never"}</span>
                   </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{a.last_seen_at ? <Timestamp iso={a.last_seen_at} prefix="Last seen" /> : "Never connected"}</p>
                 </div>
                 <ChevronRight className="size-4 text-muted-foreground" />
               </Link>
