@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import {
-  Activity, Bot, Check, MessagesSquare, Sparkles, UserCheck, Cpu, Eye, FileStack, HeartHandshake, KeyRound, KeySquare, Lock, Mic, Network, Plug, ShieldCheck, SlidersHorizontal,
+  Activity, Bot, Check, MessagesSquare, Sparkles, UserCheck, Cpu, Eye, FileStack, KeyRound, KeySquare, Lock, Mic, Network, Plug, ShieldCheck, SlidersHorizontal,
 } from "lucide-react";
 import { PLANS, type PlanValue } from "@/lib/waitlist-rules";
 import { PlanFeatureList } from "@/components/hub/PlanFeatureList";
@@ -120,7 +120,7 @@ const FEATURES = [
   { icon: KeyRound, title: "Secret vault", body: "Keep keys and passwords in one place and grant them agent by agent." },
   { icon: Bot, title: "Agent profiles", body: "See what each agent can reach, when it was last active, and switch it off at any time." },
   { icon: Activity, title: "Activity record", body: "A searchable history of what every agent did and what was refused." },
-  { icon: HeartHandshake, title: "Companion inbox", body: "Messages from your AI companions wait for your approval before any agent can read them." },
+  { icon: MessagesSquare, title: "Approval inbox", body: "Messages from connected services wait for your approval before any agent can read them." },
   { icon: Mic, title: "Voice and chat console", body: "Talk or type with an agent and watch the tools it uses as it works." },
   { icon: Network, title: "Connected services", body: "Link outside services once and decide which agent may use which action." },
   { icon: Cpu, title: "Models on your own PC", body: "Chat with models installed on your computer. Those conversations never leave it." },
@@ -174,7 +174,7 @@ const INTEGRATIONS = [
   { icon: Bot, name: "Claude Duo", how: "Signs in by itself", proof: "Connected on its own and read only the files and instructions it was allowed to see." },
   { icon: Sparkles, name: "Grok Bot", how: "Signs in by itself", proof: "Connected on its own, then answered typed chat and a voice call from inside the Hub." },
   { icon: UserCheck, name: "Meta Muse", how: "Signs in with its own account", proof: "Three assistants, each with its own sign-in, its own folder and its own record of activity." },
-  { icon: MessagesSquare, name: "Animates.AI", how: "Reached through Wardcove", proof: "Companions answer questions through the Hub, and their messages wait for your approval." },
+  { icon: MessagesSquare, name: "Animates.AI", how: "Reached through Wardcove", proof: "Connected AI agents answer questions through the Hub, and their messages wait for your approval." },
 ];
 
 export function Integrations() {
@@ -279,7 +279,7 @@ export function Pricing({ onChoose }: { onChoose: (plan: PlanValue) => void }) {
               </div>
               <p className="mt-3"><span className="text-4xl font-semibold tracking-tight">{p.price}</span><span className="text-sm text-muted-foreground">{p.per}</span></p>
               <p className="mt-2 text-sm text-muted-foreground">{p.blurb}</p>
-              <PlanFeatureList plan={p.value} className="mt-5 flex-1" />
+              <PlanFeatureList plan={p.value} publicView className="mt-5 flex-1" />
               <a
                 href="#waitlist"
                 onClick={() => onChoose(p.value)}

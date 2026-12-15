@@ -2,5 +2,5 @@
 export const BRAND = "Wardcove";
 export const BRAND_TAGLINE = "One private home for every AI agent you run.";
 export const BRAND_DESCRIPTION =
-  "Wardcove is a private home for your AI agents and companions: give each one only the files, secrets and tools you choose, and see everything it does.";
+  "Wardcove is a private home for your AI agents: give each one only the files, secrets and tools you choose, and see everything it does.";
 export const SITE_URL = "https://tah.3bi.io";

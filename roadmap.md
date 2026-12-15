@@ -1,3 +1,8 @@
+# Public agents-only wording and YouTube banner
+- [x] Remove companion wording from public pages and descriptions; keep private features unchanged
+- [x] Recreate and crop-check the YouTube banner with agents-only wording
+- [x] Check public pages at phone and desktop size
+
 # Page review, phone first
 - [x] Wording matched to how the Hub behaves (plans, voice minutes, invitations, live addresses)
 - [x] Phone menu on the homepage, grouped "More" sheet, 44px touch sizes, friendlier times, clearer agent, console, files, plan, connect and services pages

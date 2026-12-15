@@ -99,7 +99,7 @@ export function WaitlistForm({ plan, onPlanChange }: { plan: PlanValue; onPlanCh
 
       <div className="space-y-1.5">
         <Label htmlFor="wl-note">Anything you'd like us to know <span className="text-muted-foreground">(optional)</span></Label>
-        <Textarea id="wl-note" className="text-base sm:text-sm" rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Which agents or companions do you run today?" />
+        <Textarea id="wl-note" className="text-base sm:text-sm" rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Which AI agents do you run today?" />
       </div>
 
       <div className="absolute -left-[9999px] size-px overflow-hidden" aria-hidden="true">

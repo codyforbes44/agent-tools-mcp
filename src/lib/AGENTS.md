@@ -12,5 +12,5 @@
 - Link-preview image: render with `scripts/render-share-image.py`, upload to a fresh asset pointer, and expose it only through `SHARE_IMAGE_META` in `share-image.ts` on public leaf routes. Why: one image, never inherited by private pages.
 - Touch sizes: `Button`, `Input` and `Select` grow to 44px below `md` and on touch screens; `Checkbox`/`Switch` carry an invisible hit area and sit in a `min-h-11` label. Don't shrink them with fixed heights on phones. Why: every page is used on phones first.
 - Addresses shown for copying (MCP, inbox, hub API, game) use `SITE_URL`; `window.location.origin` is only for OAuth redirects. Why: a preview address can't be reached from outside.
-- Plan wording on the homepage and `/plan` comes from `planFeatures()` (`plan-rules.ts`) via `PlanFeatureList`; missing items show as not included. Why: one source, no ticks on things a plan lacks.
+- Plan wording on the homepage and `/plan` comes from `planFeatures()` (`plan-rules.ts`) via `PlanFeatureList`; missing items show as not included. Public pricing uses `publicView` to say connected services without changing private labels or limits. Why: one source with separate public positioning.
 - `Timestamp` shows friendly time; `exact` adds the date, `tap` toggles it (never inside a link). `plainServerError()` turns a failed check into plain words.

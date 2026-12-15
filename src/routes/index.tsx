@@ -93,7 +93,7 @@ function HomePage() {
         <section className="bg-grid border-b">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center">
             <div>
-              <Eyebrow>For personal agents and companions</Eyebrow>
+              <Eyebrow>For your personal AI agents</Eyebrow>
               <h1 className="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">{BRAND_TAGLINE}</h1>
               <p className="mt-5 max-w-xl text-lg text-muted-foreground">
                 Give each agent only the files, secrets and tools you choose. See everything it does. Switch it off whenever you like.

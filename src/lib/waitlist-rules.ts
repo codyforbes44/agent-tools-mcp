@@ -7,7 +7,7 @@ export const AUDIENCES = [
 
 export const PLANS = [
   { value: "free", name: "Free", price: "$0", per: "", blurb: "Try it with a couple of agents." },
-  { value: "personal", name: "Personal", price: "$15", per: "/month", blurb: "For the agents and companions you rely on." },
+  { value: "personal", name: "Personal", price: "$15", per: "/month", blurb: "For the AI agents you rely on." },
   { value: "pro", name: "Pro", price: "$49", per: "/month", blurb: "For people building with many agents." },
 ] as const;
 
