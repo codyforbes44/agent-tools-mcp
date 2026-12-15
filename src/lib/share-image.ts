@@ -1,5 +1,5 @@
 import preview from "@/assets/wardcove-link-preview.png.asset.json";
-import clip from "@/assets/wardcove-link-preview.mp4.asset.json";
+import clip from "@/assets/wardcove-link-preview-loop.mp4.asset.json";
 import { SITE_URL } from "./brand";
 
 const url = `${SITE_URL}${preview.url}`;
