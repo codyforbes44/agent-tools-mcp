@@ -120,7 +120,7 @@ function HomePage() {
 
         <section id="waitlist" className="scroll-mt-20 border-t">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-2">
-            <SectionHeading eyebrow="Waitlist" title="Be first through the door." body="Leave your email and we'll write to you when Wardcove opens. Tell us which plan fits and what you'd use it for, so we build the right things first." />
+            <SectionHeading eyebrow="Waitlist" title="Be first through the door." body="Leave your email and we'll write to you when Wardcove SI opens. Tell us which plan fits and what you'd use it for, so we build the right things first." />
             <WaitlistForm plan={plan} onPlanChange={setPlan} />
           </div>
         </section>
