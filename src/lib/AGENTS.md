@@ -14,3 +14,4 @@
 - Addresses shown for copying (MCP, inbox, hub API, game) use `SITE_URL`; `window.location.origin` is only for OAuth redirects. Why: a preview address can't be reached from outside.
 - Plan wording on the homepage and `/plan` comes from `planFeatures()` (`plan-rules.ts`) via `PlanFeatureList`; missing items show as not included. Public pricing uses `publicView` to say connected services without changing private labels or limits. Why: one source with separate public positioning.
 - `Timestamp` shows friendly time; `exact` adds the date, `tap` toggles it (never inside a link). `plainServerError()` turns a failed check into plain words.
+- Public waitlist landing page is `/join` (`src/routes/join.tsx`), reusing `WaitlistForm`; `/waitlist` is the admin's private sign-up list. Why: ads need a focused page and the two paths cannot share one address.

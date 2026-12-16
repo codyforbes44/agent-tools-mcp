@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as JoinRouteImport } from './routes/join'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MeRouteRouteImport } from './routes/me/route'
@@ -57,6 +58,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoinRoute = JoinRouteImport.update({
+  id: '/join',
+  path: '/join',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -261,6 +267,7 @@ const ApiPublicRemoteOauthCallbackRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/me': typeof MeRouteRouteWithChildren
+  '/join': typeof JoinRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/welcome': typeof WelcomeRoute
@@ -301,6 +308,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/join': typeof JoinRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/welcome': typeof WelcomeRoute
@@ -344,6 +352,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/me': typeof MeRouteRouteWithChildren
+  '/join': typeof JoinRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/welcome': typeof WelcomeRoute
@@ -387,6 +396,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/me'
+    | '/join'
     | '/login'
     | '/mcp'
     | '/welcome'
@@ -427,6 +437,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/join'
     | '/login'
     | '/mcp'
     | '/welcome'
@@ -469,6 +480,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/me'
+    | '/join'
     | '/login'
     | '/mcp'
     | '/welcome'
@@ -512,6 +524,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   MeRouteRoute: typeof MeRouteRouteWithChildren
+  JoinRoute: typeof JoinRoute
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
   WelcomeRoute: typeof WelcomeRoute
@@ -542,6 +555,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join': {
+      id: '/join'
+      path: '/join'
+      fullPath: '/join'
+      preLoaderRoute: typeof JoinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -882,6 +902,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   MeRouteRoute: MeRouteRouteWithChildren,
+  JoinRoute: JoinRoute,
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
   WelcomeRoute: WelcomeRoute,
